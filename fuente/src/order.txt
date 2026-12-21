@@ -29,4 +29,5 @@ m_instagram.js
 m_sync.js
 m_gcal.js
 m_ajustes.js
+m_movil.js
 boot.js

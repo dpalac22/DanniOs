@@ -552,6 +552,7 @@ function render(){
   if(!isUnlocked())return;
   renderSide();renderTop();renderBackupBanner();if(typeof renderAffirm==='function'&&!$('.af'))renderAffirm();
   (RENDER[ui.tab]||(()=>{}))();
+  if(typeof mobileBar==='function'){mobileBar();mobileTop()}
 }
 function renderBackupBanner(){
   const el=$('#backupBanner');
