@@ -1034,6 +1034,30 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
   .qa-e{font-size:26px;margin-bottom:4px}.qa-item b{font-size:15.5px}.qa-item small{color:var(--muted);font-size:12.5px}
 }
 @media (max-width:700px) and (display-mode:standalone){.topbar{padding-top:6px}}
+
+/* ---------- Ajustes iPhone v2 ---------- */
+.pd-time{position:relative;display:flex;align-items:center;padding:0;border:1px solid var(--line);background:var(--card);cursor:pointer;min-width:96px}
+.pd-time input{border:0;background:transparent;box-shadow:none;padding:7px 9px;font-size:13px;width:100%;min-width:0;color:var(--text)}
+.pd-time input:focus{outline:none;box-shadow:none}
+.pd-time span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;white-space:nowrap}
+.pd-time input:valid+span{display:none}
+.pd-time input:invalid{color:transparent}
+.pd-time input:focus:invalid{color:var(--text)}
+.pd-time input:focus+span{display:none}
+.pd-pick svg,#pdCfg svg{width:19px;height:19px}
+@media (max-width:700px){
+  input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:42px;display:block;text-align:left}
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+  .pd-add .pd-time{min-height:44px;border-radius:14px;overflow:hidden}
+  .pd-add .pd-time input{min-height:42px;font-size:16px;padding:0 12px}
+  .pd-add .pd-time span{font-size:15px;left:12px}
+  #pdCfg,#recBtn{min-width:46px}
+  #pdCfg svg{width:22px;height:22px}
+  .pd-filter,.fchips,.home-pf,.af-filters{padding:4px 16px 8px 4px!important;margin-left:-4px}
+  /* campana: ventana dentro de la pantalla */
+  #bellBox.open{position:fixed!important;left:12px!important;right:12px!important;width:auto!important;top:var(--bellTop,90px)!important;max-height:65vh;overflow:auto;z-index:80;transform:none!important}
+  #nRem{flex:1}
+}
 </style>
 </head>
 <body>
@@ -3221,15 +3245,15 @@ function renderTasks(){
     <div class="pd-ring" style="--p:${pct}"><div>${nDone}/${all.length}</div></div>
     <div class="pd-title"><div class="pd-nav"><button class="btn icon sm" id="dPrev" title="Día anterior">‹</button><h2>${dayName} · ${fmtLong(d).replace(/^[^,]+,\s*/,'')}</h2><button class="btn icon sm" id="dNext" title="Día siguiente">›</button>${d!==t?'<button class="btn sm" id="dToday">Hoy</button>':''}</div>
       <div class="muted pd-sub">${!all.length?'Nada programado para este día.':nPend?`Te ${nPend===1?'falta':'faltan'} ${nPend} ${nPend===1?'cosa':'cosas'}${nDone?` · llevas ${nDone} 💪`:''}`:'¡Terminaste todo! 🎉'}${(()=>{const p=all.filter(x=>x.prio);return p.length?` · ⭐ ${p.filter(x=>x.done).length} de ${p.length} prioridades`:''})()}</div></div>
-    <div class="pd-btns"><button class="btn calm-btn" id="calmOn">🌿 Modo calma</button><button class="btn icon" id="recBtn" title="Pendientes recurrentes">🔁</button><button class="btn icon" id="pdCfg" title="Ajustes de pendientes">⚙︎</button></div>
+    <div class="pd-btns"><button class="btn calm-btn" id="calmOn">🌿 Modo calma</button><button class="btn icon" id="recBtn" title="Pendientes recurrentes">🔁</button><button class="btn icon" id="pdCfg" title="Ajustes de pendientes">${ic('settings')}</button></div>
   </div>
   <div class="pd-week">${strip.map(x=>{const items=T().items.filter(y=>y.date===x&&taskIn(y)),P=items.filter(y=>!y.done);
     return `<button data-day="${x}" class="${x===d?'on':''}"><span>${x===t?'Hoy':cap(fmtWeekday(x))}</span><b>${parseISO(x).getDate()}</b><span class="ddots">${P.slice(0,6).map(y=>`<i style="--c:${areaOf(y.area).color}"></i>`).join('')}</span></button>`}).join('')}
-    <label class="pd-pick" title="Ir a otra fecha">📅<input type="date" id="dPick" value="${d}"></label></div>
+    <label class="pd-pick" title="Ir a otra fecha">${ic('calendar')}<input type="date" id="dPick" value="${d}"></label></div>
   <div class="pd-add">
     <input type="text" id="tText" placeholder="¿Qué tienes que hacer? (Enter para añadir)">
     <select id="tArea" class="pd-opt" title="Área" style="--ac:${selA.color}">${[...A,NO_AREA].map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${a.emoji} ${esc(a.name)}</option>`).join('')}</select>
-    <input type="time" id="tTime" class="pd-opt" title="Hora (opcional)">
+    <label class="pd-opt pd-time" title="Hora (opcional)"><input type="time" id="tTime" required><span>🕒 Hora</span></label>
     <select id="tRep" class="pd-opt" title="¿Se repite?"><option value="">🔁 No</option><option value="daily">🔁 Todos los días</option><option value="weekdays">🔁 Lunes a viernes</option><option value="weekly">🔁 Cada ${DOW_L[parseISO(d).getDay()]}</option><option value="monthly">🔁 Cada mes (día ${parseISO(d).getDate()})</option><option value="custom">🔁 Personalizar…</option></select>
     <button class="pd-opt pd-tg ${ui.newPrio?'on':''}" id="tPrio" type="button" title="Marcar como prioridad del día">${ui.newPrio?'★ Prioridad':'☆ Prioridad'}</button>
     <button class="pd-opt pd-tg ${ui.newNote?'on':''}" id="tNoteBtn" type="button" title="Agregar una nota">📝 Nota</button>
@@ -6371,6 +6395,7 @@ function quickAdd(){
 }
 /* buscador: en el celular se abre con la lupa */
 function mobileTop(){
+  if(matchMedia('(max-width:700px)').matches){const n=$('#nText');if(n)n.placeholder='Escribe una idea o nota…'}
   const tb=$('#topbar');if(!tb||$('#searchBtn'))return;
   const b=document.createElement('button');b.className='circle-btn search-btn';b.id='searchBtn';b.setAttribute('aria-label','Buscar');b.innerHTML=ic('search');
   const bell=$('#bellBtn');(bell?bell.parentElement:tb).before(b);
@@ -6379,6 +6404,8 @@ function mobileTop(){
 }
 /* el teclado del iPhone no debe tapar lo que escribes */
 document.addEventListener('focusin',e=>{if(isPhone()&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},300)});
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bellBtn');if(b)document.documentElement.style.setProperty('--bellTop',Math.round(b.getBoundingClientRect().bottom+8)+'px')},true);
 
 
 /* =========================================================

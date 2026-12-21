@@ -73,15 +73,15 @@ function renderTasks(){
     <div class="pd-ring" style="--p:${pct}"><div>${nDone}/${all.length}</div></div>
     <div class="pd-title"><div class="pd-nav"><button class="btn icon sm" id="dPrev" title="Día anterior">‹</button><h2>${dayName} · ${fmtLong(d).replace(/^[^,]+,\s*/,'')}</h2><button class="btn icon sm" id="dNext" title="Día siguiente">›</button>${d!==t?'<button class="btn sm" id="dToday">Hoy</button>':''}</div>
       <div class="muted pd-sub">${!all.length?'Nada programado para este día.':nPend?`Te ${nPend===1?'falta':'faltan'} ${nPend} ${nPend===1?'cosa':'cosas'}${nDone?` · llevas ${nDone} 💪`:''}`:'¡Terminaste todo! 🎉'}${(()=>{const p=all.filter(x=>x.prio);return p.length?` · ⭐ ${p.filter(x=>x.done).length} de ${p.length} prioridades`:''})()}</div></div>
-    <div class="pd-btns"><button class="btn calm-btn" id="calmOn">🌿 Modo calma</button><button class="btn icon" id="recBtn" title="Pendientes recurrentes">🔁</button><button class="btn icon" id="pdCfg" title="Ajustes de pendientes">⚙︎</button></div>
+    <div class="pd-btns"><button class="btn calm-btn" id="calmOn">🌿 Modo calma</button><button class="btn icon" id="recBtn" title="Pendientes recurrentes">🔁</button><button class="btn icon" id="pdCfg" title="Ajustes de pendientes">${ic('settings')}</button></div>
   </div>
   <div class="pd-week">${strip.map(x=>{const items=T().items.filter(y=>y.date===x&&taskIn(y)),P=items.filter(y=>!y.done);
     return `<button data-day="${x}" class="${x===d?'on':''}"><span>${x===t?'Hoy':cap(fmtWeekday(x))}</span><b>${parseISO(x).getDate()}</b><span class="ddots">${P.slice(0,6).map(y=>`<i style="--c:${areaOf(y.area).color}"></i>`).join('')}</span></button>`}).join('')}
-    <label class="pd-pick" title="Ir a otra fecha">📅<input type="date" id="dPick" value="${d}"></label></div>
+    <label class="pd-pick" title="Ir a otra fecha">${ic('calendar')}<input type="date" id="dPick" value="${d}"></label></div>
   <div class="pd-add">
     <input type="text" id="tText" placeholder="¿Qué tienes que hacer? (Enter para añadir)">
     <select id="tArea" class="pd-opt" title="Área" style="--ac:${selA.color}">${[...A,NO_AREA].map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${a.emoji} ${esc(a.name)}</option>`).join('')}</select>
-    <input type="time" id="tTime" class="pd-opt" title="Hora (opcional)">
+    <label class="pd-opt pd-time" title="Hora (opcional)"><input type="time" id="tTime" required><span>🕒 Hora</span></label>
     <select id="tRep" class="pd-opt" title="¿Se repite?"><option value="">🔁 No</option><option value="daily">🔁 Todos los días</option><option value="weekdays">🔁 Lunes a viernes</option><option value="weekly">🔁 Cada ${DOW_L[parseISO(d).getDay()]}</option><option value="monthly">🔁 Cada mes (día ${parseISO(d).getDate()})</option><option value="custom">🔁 Personalizar…</option></select>
     <button class="pd-opt pd-tg ${ui.newPrio?'on':''}" id="tPrio" type="button" title="Marcar como prioridad del día">${ui.newPrio?'★ Prioridad':'☆ Prioridad'}</button>
     <button class="pd-opt pd-tg ${ui.newNote?'on':''}" id="tNoteBtn" type="button" title="Agregar una nota">📝 Nota</button>

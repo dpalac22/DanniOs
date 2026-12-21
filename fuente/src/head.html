@@ -1034,6 +1034,30 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
   .qa-e{font-size:26px;margin-bottom:4px}.qa-item b{font-size:15.5px}.qa-item small{color:var(--muted);font-size:12.5px}
 }
 @media (max-width:700px) and (display-mode:standalone){.topbar{padding-top:6px}}
+
+/* ---------- Ajustes iPhone v2 ---------- */
+.pd-time{position:relative;display:flex;align-items:center;padding:0;border:1px solid var(--line);background:var(--card);cursor:pointer;min-width:96px}
+.pd-time input{border:0;background:transparent;box-shadow:none;padding:7px 9px;font-size:13px;width:100%;min-width:0;color:var(--text)}
+.pd-time input:focus{outline:none;box-shadow:none}
+.pd-time span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;white-space:nowrap}
+.pd-time input:valid+span{display:none}
+.pd-time input:invalid{color:transparent}
+.pd-time input:focus:invalid{color:var(--text)}
+.pd-time input:focus+span{display:none}
+.pd-pick svg,#pdCfg svg{width:19px;height:19px}
+@media (max-width:700px){
+  input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:42px;display:block;text-align:left}
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+  .pd-add .pd-time{min-height:44px;border-radius:14px;overflow:hidden}
+  .pd-add .pd-time input{min-height:42px;font-size:16px;padding:0 12px}
+  .pd-add .pd-time span{font-size:15px;left:12px}
+  #pdCfg,#recBtn{min-width:46px}
+  #pdCfg svg{width:22px;height:22px}
+  .pd-filter,.fchips,.home-pf,.af-filters{padding:4px 16px 8px 4px!important;margin-left:-4px}
+  /* campana: ventana dentro de la pantalla */
+  #bellBox.open{position:fixed!important;left:12px!important;right:12px!important;width:auto!important;top:var(--bellTop,90px)!important;max-height:65vh;overflow:auto;z-index:80;transform:none!important}
+  #nRem{flex:1}
+}
 </style>
 </head>
 <body>

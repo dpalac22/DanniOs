@@ -31,6 +31,7 @@ function quickAdd(){
 }
 /* buscador: en el celular se abre con la lupa */
 function mobileTop(){
+  if(matchMedia('(max-width:700px)').matches){const n=$('#nText');if(n)n.placeholder='Escribe una idea o nota…'}
   const tb=$('#topbar');if(!tb||$('#searchBtn'))return;
   const b=document.createElement('button');b.className='circle-btn search-btn';b.id='searchBtn';b.setAttribute('aria-label','Buscar');b.innerHTML=ic('search');
   const bell=$('#bellBtn');(bell?bell.parentElement:tb).before(b);
@@ -39,3 +40,5 @@ function mobileTop(){
 }
 /* el teclado del iPhone no debe tapar lo que escribes */
 document.addEventListener('focusin',e=>{if(isPhone()&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},300)});
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bellBtn');if(b)document.documentElement.style.setProperty('--bellTop',Math.round(b.getBoundingClientRect().bottom+8)+'px')},true);
