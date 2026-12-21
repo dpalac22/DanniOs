@@ -19,8 +19,8 @@ open(APP+'/Contents/Info.plist','w').write('''<?xml version="1.0" encoding="UTF-
 <key>CFBundleExecutable</key><string>DanniOS</string>
 <key>CFBundleIconFile</key><string>DanniOS</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.5</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>1.6</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>LSMinimumSystemVersion</key><string>10.13</string>
 <key>LSUIElement</key><true/>
 </dict></plist>

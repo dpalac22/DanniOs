@@ -35,6 +35,11 @@ if [ -f "$AV_DEST" ]; then
   launchctl print "gui/$(id -u)/local.dannios.avisos" >/dev/null 2>&1 || launchctl bootstrap "gui/$(id -u)" "$PL" 2>/dev/null || launchctl load -w "$PL" 2>/dev/null
 fi
 
+# Desde la versión 1.6 DanniOS se abre desde su dirección web (se actualiza sola y se sincroniza
+# con tus otros dispositivos). Para volver al archivo local: crea el archivo «usar-archivo» en
+# ~/Library/Application Support/DanniOS
+WEB="https://dpalac22.github.io/DanniOs/"
+if [ -f "$MEM/usar-archivo" ]; then
 # 0) El archivo que elegiste la última vez, y cualquier DanniOS*.html más nuevo en esa misma carpeta
 if [ -f "$MEMF" ]; then
   R=$(cat "$MEMF"); pick "$R"
@@ -61,6 +66,9 @@ mkdir -p "$MEM" && printf '%s' "$F" > "$MEMF"
 # Convertir la ruta en dirección file://
 U="${F//%/%25}"; U="${U// /%20}"; U="${U//#/%23}"; U="${U//\?/%3F}"
 URL="file://$U"
+else
+  URL="$WEB"; F="$WEB"
+fi
 
 # Abrir en ventana propia: Chrome (o, si no está, otro navegador compatible)
 for ID in com.google.Chrome com.google.Chrome.beta com.brave.Browser com.microsoft.edgemac com.vivaldi.Vivaldi; do
