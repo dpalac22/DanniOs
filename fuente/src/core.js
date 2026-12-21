@@ -74,6 +74,7 @@ const ICONS={
   bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   insta:'<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1"/>',
   cart:'<circle cx="9" cy="21" r="1.3"/><circle cx="19" cy="21" r="1.3"/><path d="M1.5 2h3.2l2.6 13.2a2 2 0 0 0 2 1.6h9.4a2 2 0 0 0 2-1.6L22.5 7H6"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/>',
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
 };
@@ -442,6 +443,7 @@ function resizeImage(file,max=320){return new Promise((res,rej)=>{const img=new 
 /* ---------- navegación ---------- */
 const SECTIONS={
   inicio:{t:'Inicio',icon:'home',g:''},
+  voz:{t:'Notas de voz',icon:'mic',g:'',sub:'Dicta y DanniOS lo guarda donde va'},
   pendientes:{t:'Pendientes',icon:'check',g:'personal',sub:'Tus tareas y actividades del día'},
   calendario:{t:'Calendario',icon:'calendar',g:'personal',sub:'Todo lo tuyo en un solo lugar'},
   semana:{t:'Mi semana',icon:'pulse',g:'personal',sub:'Tu reporte de cada viernes y tu seguimiento'},
@@ -473,7 +475,7 @@ function renderSide(){
   const group=p=>`<div class="navlbl pflbl" style="--pc:${p.color}">${p.emoji} ${esc(p.name)}</div>${pfSections(p.id).map(k=>item(k,p.id)).join('')}`;
   $('#side').innerHTML=`<div class="brand"><div class="logo">D</div><div><b>DanniOS</b><span class="small muted">Tu sistema personal <span id="syncDot" class="syncdot"></span></span></div></div>
     ${pfSwitchHTML()}
-    ${item('inicio')}${item('pendientes')}${item('calendario')}${item('semana')}
+    ${item('inicio')}${item('voz')}${item('pendientes')}${item('calendario')}${item('semana')}
     ${c==='all'?PROFILES().map(group).join(''):group(pfOf(c))}
     <div class="side-foot">${item('ajustes')}<button class="side-me" id="sideMe"><span class="av"><span>${state.profile.photo?`<img src="${state.profile.photo}" alt="">`:esc(initials(state.profile.name))}</span></span><span><b>${esc(state.profile.name)}</b><small>${esc(state.profile.role||'')}</small></span></button></div>`;
   $('#sideMe').onclick=()=>{editProfile();closeSide()};
@@ -494,11 +496,12 @@ function renderTop(){
     <select class="pfsel" id="pfTop" title="Cambiar de perfil" style="--pc:${pfOf(ui.pf||'all').color}">${[ALLPF,...PROFILES()].map(p=>`<option value="${p.id}" ${(ui.pf||'all')===p.id?'selected':''}>${p.emoji} ${esc(p.name)}</option>`).join('')}</select>
     <div class="ttl">${title}</div>
     <div class="search">${ic('search')}<input type="search" id="gsearch" placeholder="Buscar en DanniOS…" autocomplete="off"><div class="sres" id="sres"></div></div>
- <div style="position:relative"><button class="circle-btn" id="bellBtn" title="Recordatorios">${ic('bell')}${bellItems().length?`<span class="badge-n">${bellItems().length}</span>`:''}</button><div class="sres" id="bellBox" style="width:min(380px,90vw)"></div></div>
+ <button class="circle-btn" id="vzTop" title="Dictar una nota de voz">${ic('mic')}</button><div style="position:relative"><button class="circle-btn" id="bellBtn" title="Recordatorios">${ic('bell')}${bellItems().length?`<span class="badge-n">${bellItems().length}</span>`:''}</button><div class="sres" id="bellBox" style="width:min(380px,90vw)"></div></div>
     <button class="circle-btn" id="themeBtn" title="${dark?'Modo claro':'Modo oscuro'}">${ic(dark?'sun':'moon')}</button>
     ${getAuth()?`<button class="circle-btn" id="lockBtn" title="Bloquear DanniOS">${ic('lock')}</button>`:''}
     <button class="circle-btn" id="avatarBtn" title="Mi perfil">${avatarHTML()}</button>`;
   $('#bellBtn').onclick=e=>{e.stopPropagation();openBell()};
+  $('#vzTop').onclick=()=>voiceQuick();
   $('#pfTop').onchange=e=>setPf(e.target.value);
   $('#menuBtn').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.add('open')};
   $('#themeBtn').onclick=()=>{const d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',d);try{localStorage.setItem(THEMEKEY,d)}catch(e){}render()};

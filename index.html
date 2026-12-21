@@ -1087,6 +1087,48 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
   .main .panel,.modal{overflow-wrap:break-word}
   .main img,.main video,.main canvas{max-width:100%;height:auto}
 }
+
+/* ---------- Notas de voz ---------- */
+.vz-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7a5af0) 10%,var(--card)),color-mix(in srgb,#ec4899 8%,var(--card)))}
+.vz-mic{width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899);box-shadow:0 12px 30px rgba(139,92,246,.35);transition:transform .15s}
+.vz-mic:active{transform:scale(.95)}
+.vz-mic svg{width:40px;height:40px}
+.vz-hero.rec .vz-mic{background:linear-gradient(135deg,#ef4444,#ec4899);animation:vzPulse 1.4s infinite}
+@keyframes vzPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}70%{box-shadow:0 0 0 22px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.vz-stop{width:30px;height:30px;border-radius:7px;background:#fff}
+.vz-st{font-size:15px}
+.vz-live{width:100%;max-width:620px;min-height:70px;max-height:200px;overflow:auto;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.45}
+.vz-int{color:var(--muted)}
+.vz-tip{max-width:560px;line-height:1.5}
+.vz-fb{display:flex;gap:12px;align-items:flex-start;text-align:left;font-size:22px;max-width:620px}
+.vz-fb>div{font-size:14px;line-height:1.5}
+.vz-rev{margin-top:16px}
+.vz-rev textarea{width:100%;font-size:16px;line-height:1.45;margin:6px 0 10px}
+.vz-kinds{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.vz-kb{border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--text)}
+.vz-kb.on{background:color-mix(in srgb,#8b5cf6 14%,var(--card));border-color:#8b5cf6;color:#6d3fe0}
+.vz-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vz-dest{margin:8px 2px 12px}
+.vz-btns{display:flex;gap:10px;justify-content:flex-end}
+.vz-list{display:flex;flex-direction:column;gap:10px}
+.vz-it{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card)}
+.vz-it-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.vz-k{font-size:12.5px;font-weight:700}
+.vz-it-t{font-size:15px;line-height:1.45}
+.vz-it-f{display:flex;align-items:center;gap:8px;margin-top:8px}
+.vz-it-f .link{text-align:left}
+.vz-x{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 8px}
+.note-new{position:relative}
+.vz-inl{position:absolute;right:10px;top:8px;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+.vz-inl svg{width:17px;height:17px}
+#nText{padding-right:50px}
+@media (max-width:700px){
+  #vzTop{display:none}
+  .vz-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .vz-row label:last-child{grid-column:1/-1}
+  .vz-btns .btn{flex:1;min-height:46px}
+  .vz-mic{width:110px;height:110px}
+}
 </style>
 </head>
 <body>
@@ -1183,6 +1225,7 @@ const ICONS={
   bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   insta:'<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1"/>',
   cart:'<circle cx="9" cy="21" r="1.3"/><circle cx="19" cy="21" r="1.3"/><path d="M1.5 2h3.2l2.6 13.2a2 2 0 0 0 2 1.6h9.4a2 2 0 0 0 2-1.6L22.5 7H6"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/>',
   bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
 };
@@ -1551,6 +1594,7 @@ function resizeImage(file,max=320){return new Promise((res,rej)=>{const img=new 
 /* ---------- navegación ---------- */
 const SECTIONS={
   inicio:{t:'Inicio',icon:'home',g:''},
+  voz:{t:'Notas de voz',icon:'mic',g:'',sub:'Dicta y DanniOS lo guarda donde va'},
   pendientes:{t:'Pendientes',icon:'check',g:'personal',sub:'Tus tareas y actividades del día'},
   calendario:{t:'Calendario',icon:'calendar',g:'personal',sub:'Todo lo tuyo en un solo lugar'},
   semana:{t:'Mi semana',icon:'pulse',g:'personal',sub:'Tu reporte de cada viernes y tu seguimiento'},
@@ -1582,7 +1626,7 @@ function renderSide(){
   const group=p=>`<div class="navlbl pflbl" style="--pc:${p.color}">${p.emoji} ${esc(p.name)}</div>${pfSections(p.id).map(k=>item(k,p.id)).join('')}`;
   $('#side').innerHTML=`<div class="brand"><div class="logo">D</div><div><b>DanniOS</b><span class="small muted">Tu sistema personal <span id="syncDot" class="syncdot"></span></span></div></div>
     ${pfSwitchHTML()}
-    ${item('inicio')}${item('pendientes')}${item('calendario')}${item('semana')}
+    ${item('inicio')}${item('voz')}${item('pendientes')}${item('calendario')}${item('semana')}
     ${c==='all'?PROFILES().map(group).join(''):group(pfOf(c))}
     <div class="side-foot">${item('ajustes')}<button class="side-me" id="sideMe"><span class="av"><span>${state.profile.photo?`<img src="${state.profile.photo}" alt="">`:esc(initials(state.profile.name))}</span></span><span><b>${esc(state.profile.name)}</b><small>${esc(state.profile.role||'')}</small></span></button></div>`;
   $('#sideMe').onclick=()=>{editProfile();closeSide()};
@@ -1603,11 +1647,12 @@ function renderTop(){
     <select class="pfsel" id="pfTop" title="Cambiar de perfil" style="--pc:${pfOf(ui.pf||'all').color}">${[ALLPF,...PROFILES()].map(p=>`<option value="${p.id}" ${(ui.pf||'all')===p.id?'selected':''}>${p.emoji} ${esc(p.name)}</option>`).join('')}</select>
     <div class="ttl">${title}</div>
     <div class="search">${ic('search')}<input type="search" id="gsearch" placeholder="Buscar en DanniOS…" autocomplete="off"><div class="sres" id="sres"></div></div>
- <div style="position:relative"><button class="circle-btn" id="bellBtn" title="Recordatorios">${ic('bell')}${bellItems().length?`<span class="badge-n">${bellItems().length}</span>`:''}</button><div class="sres" id="bellBox" style="width:min(380px,90vw)"></div></div>
+ <button class="circle-btn" id="vzTop" title="Dictar una nota de voz">${ic('mic')}</button><div style="position:relative"><button class="circle-btn" id="bellBtn" title="Recordatorios">${ic('bell')}${bellItems().length?`<span class="badge-n">${bellItems().length}</span>`:''}</button><div class="sres" id="bellBox" style="width:min(380px,90vw)"></div></div>
     <button class="circle-btn" id="themeBtn" title="${dark?'Modo claro':'Modo oscuro'}">${ic(dark?'sun':'moon')}</button>
     ${getAuth()?`<button class="circle-btn" id="lockBtn" title="Bloquear DanniOS">${ic('lock')}</button>`:''}
     <button class="circle-btn" id="avatarBtn" title="Mi perfil">${avatarHTML()}</button>`;
   $('#bellBtn').onclick=e=>{e.stopPropagation();openBell()};
+  $('#vzTop').onclick=()=>voiceQuick();
   $('#pfTop').onchange=e=>setPf(e.target.value);
   $('#menuBtn').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.add('open')};
   $('#themeBtn').onclick=()=>{const d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',d);try{localStorage.setItem(THEMEKEY,d)}catch(e){}render()};
@@ -3683,7 +3728,7 @@ function notesPanelHTML(){
     <div class="panel-head"><span class="ph-icon">${ic('bulb')}</span><div style="margin-right:auto"><h3 style="margin:0">Notas e ideas</h3><div class="small muted">${act.length?`${act.length} activa${act.length>1?'s':''} · ${act.filter(n=>n.type==='idea').length} ideas · ${act.filter(n=>n.type==='recordar').length} para recordar`:'Anota lo que no quieres olvidar'}</div></div>
       <input type="search" id="nQ" placeholder="Buscar en notas…" value="${esc(ui.noteQ||'')}" style="width:190px;padding:7px 10px"></div>
     <div class="note-new">
-      <textarea id="nText" rows="1" placeholder="Escribe una idea, nota o algo que debas recordar… (Enter para guardar · Shift+Enter nueva línea)"></textarea>
+      <textarea id="nText" rows="1" placeholder="Escribe una idea, nota o algo que debas recordar… (Enter para guardar · Shift+Enter nueva línea)"></textarea><button class="vz-inl" id="nVoz" type="button" title="Dictar por voz">${ic('mic')}</button>
       <div class="note-opts">
         <div class="seg">${Object.entries(NOTE_TYPES).map(([k,v])=>`<button data-nt="${k}" class="${ty===k?'on':''}">${v.e} ${v.l}</button>`).join('')}</div>
         <div class="area-pick" style="margin:0">${A.map(a=>`<button class="area-chip ${sel===a.id?'on':''}" data-na="${a.id}" style="--ac:${a.color}">${a.emoji} ${esc(a.name)}</button>`).join('')}<button class="area-chip ${sel===''?'on':''}" data-na="" style="--ac:#94a3b8">📌 Sin área</button></div>
@@ -3703,6 +3748,7 @@ const notePfCtx=()=>ui.tab==='inicio'?(ui.homePf||'all'):(ui.pf||'all');
 function rerenderNotes(focus){const box=$('#notesBox');if(!box)return;box.outerHTML=withPf(notePfCtx(),notesPanelHTML);bindNotes();if(focus){const f=$(focus);if(f){f.focus();if(f.setSelectionRange)f.setSelectionRange(f.value.length,f.value.length)}}}
 function bindNotes(){
   const box=$('#notesBox');if(!box)return;const M=NOTES();
+  const nv=$('#nVoz');if(nv)nv.onclick=()=>voiceQuick();
   const ta=$('#nText');const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px'};ta.oninput=grow;
   const addNote=()=>{const text=ta.value.trim();if(!text)return ta.focus();
     const ar0=M.lastArea??'',arOk=ar0===''||withPf(notePfCtx(),areasIn).some(a=>a.id===ar0)?ar0:'';M.items.push({id:uid(),text,type:M.lastType||'idea',area:arOk,...(arOk?{}:{pf:withPf(notePfCtx(),()=>newPf())}),remind:val('nRem')||'',pinned:false,done:false,created:Date.now()});
@@ -3741,6 +3787,180 @@ function editNote(n){
     $('#enOk').onclick=()=>{const t=$('#enT').value.trim();if(!t)return toast('La nota está vacía','bad');Object.assign(n,{text:t,type,area,remind:val('enR'),pinned:$('#enP').checked,updated:Date.now()});if(area)delete n.pf;else n.pf=$('#enPf').value;save();closeModal(true);rerenderNotes()};
   },true);
 }
+/* =========================================================
+   NOTAS DE VOZ: hablas, DanniOS transcribe y lo guarda donde va
+   ========================================================= */
+const VZ=()=>{state.voice=state.voice||{items:[]};if(!Array.isArray(state.voice.items))state.voice.items=[];return state.voice};
+const VZ_KINDS={pendiente:{e:'✅',l:'Pendiente'},recordatorio:{e:'⏰',l:'Recordatorio'},nota:{e:'📝',l:'Nota'},idea:{e:'💡',l:'Idea'}};
+const VSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const vz={on:false,rec:null,final:'',interim:'',draft:null,err:'',noSR:!VSR,wantStop:false};
+
+/* ---------- entender lo que dijiste ---------- */
+const vzNorm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const VZ_NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,treintayuno:31};
+const VZ_MON={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+const VZ_DOW={domingo:0,lunes:1,martes:2,miercoles:3,jueves:4,viernes:5,sabado:6};
+const vzN=w=>w==null?null:(/^\d+$/.test(w)?+w:(VZ_NUM[w]??null));
+function vzParse(raw){
+  const s=' '+vzNorm(raw).replace(/[,;!¡¿?]/g,' ').replace(/\s+/g,' ')+' ',t=today();
+  let date='',time='',kind='';
+  // tipo
+  if(/\b(recuerdame|recordarme|recordatorio|recuerda|recordar|no olvidar|no olvides|que no se me (olvide|pase)|no se me puede olvidar)\b/.test(s))kind='recordatorio';
+  else if(/^\s*idea\b|\b(tengo una idea|una idea|idea para|idea de)\b/.test(s))kind='idea';
+  else if(/^\s*nota\b|\b(anotar|apunte|anota)\b/.test(s))kind='nota';
+  else if(/^\s*(pendiente|tarea)\b|\b(tengo que|debo|hay que|necesito|llamar|enviar|mandar|comprar|pagar|agendar|escribir|revisar|preparar|grabar|publicar|terminar|hacer|sacar cita|pedir|cancelar|confirmar|organizar|limpiar|recoger|llevar)\b/.test(s))kind='pendiente';
+  // fecha
+  let m;
+  if(/\bpasado manana\b/.test(s))date=addDays(t,2);
+  else if(/\bmanana\b/.test(s.replace(/\b(de|en|por) la manana\b/g,'').replace(/\bmanana en la (manana|tarde|noche)\b/g,'manana ')))date=addDays(t,1);
+  else if(/\b(hoy|esta (tarde|noche|manana))\b/.test(s))date=t;
+  if(!date&&(m=s.match(/\ben (\w+) (dias|semanas)\b/))){const n=vzN(m[1]);if(n)date=addDays(t,m[2]==='dias'?n:n*7)}
+  if(!date&&/\b(la )?(proxima|siguiente) semana\b/.test(s)){const d=parseISO(t).getDay();date=addDays(t,((8-d)%7)||7)}
+  if(!date&&(m=s.match(/\b(\w+) de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/))){
+    const d=vzN(m[1]);if(d&&d<=31){const mo=VZ_MON[m[2]];let y=+t.slice(0,4);let c=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(c<t)c=`${y+1}-${c.slice(5)}`;date=c}}
+  if(!date&&(m=s.match(/\b(el|este|proximo|el proximo|este proximo) (domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/)||s.match(/(?<!\blos )\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/))){
+    const w=VZ_DOW[m[2]||m[1]],d=parseISO(t).getDay();date=addDays(t,((w-d+7)%7)||7)}
+  if(!date&&(m=s.match(/\bel (dia )?(\d{1,2})\b(?! de la| y)/))){const d=+m[2];if(d>=1&&d<=31){let c=t.slice(0,8)+String(d).padStart(2,'0');if(c<t){const x=parseISO(t);x.setMonth(x.getMonth()+1,d);c=iso(x)}date=c}}
+  // hora
+  if(/\b(al )?medio ?dia\b/.test(s))time='12:00';
+  if(!time)for(const m of s.matchAll(/\ba (las|la) (\w+)(?:[:.](\d{2}))?(?: (y media|y cuarto|y (\w+)|menos cuarto))?(?: (de la manana|de la tarde|de la noche|en la manana|en la tarde|en la noche|am|a m|pm|p m|horas))?/g)){
+    let h=vzN(m[2]);if(h!=null&&h<=23){let mi=m[3]?+m[3]:0;
+      if(m[4]==='y media')mi=30;else if(m[4]==='y cuarto')mi=15;else if(m[4]==='menos cuarto'){h=h-1;mi=45}else if(m[5]&&vzN(m[5])!=null)mi=vzN(m[5]);
+      const q=m[6]||'';
+      if(/tarde|noche|pm|p m/.test(q)){if(h<12)h+=12}
+      else if(/manana|am|a m/.test(q)){if(h===12)h=0}
+      else if(!/horas/.test(q)&&h>=1&&h<=6)h+=12;
+      if(mi<60){time=String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0');break}}}
+  if(!time&&(m=s.match(/\b(\d{1,2}):(\d{2})\b/))){let h=+m[1];if(h<=23){if(h>=1&&h<=6&&!/\b(am|a m)\b/.test(s))h+=12;time=String(h).padStart(2,'0')+':'+m[2]}}
+  // área
+  let area='';const A=AREAS().map(a=>a.id);
+  const has=(id,re)=>A.includes(id)&&re.test(s);
+  if(has('goto',/\bgo ?-?to\b/))area='goto';
+  else if(has('ninas',/\b(ninas|hanna|amina|gatas|gatos|veterinari\w*|arena|concentrado)\b/))area='ninas';
+  else if(has('redes',/\b(redes|instagram|reel|reels|post|historia|historias|tiktok|contenido|danni ?padu|dani ?padu)\b/))area='redes';
+  else if(has('wewellness',/\b(we ?wellness|wellness|paciente|pacientes|consulta|sesion|terapia|taller|empresa)\b/))area='wewellness';
+  else if(has('casa',/\b(casa|hogar|administracion|mercado|servicios|arriendo|aseo)\b/))area='casa';
+  if(!kind)kind=(date||time)?'pendiente':'nota';
+  // texto limpio
+  let text=raw.trim().replace(/^(recu[eé]rdame( que)?|recordatorio[:,]?|pendiente[:,]?|tarea[:,]?|nota[:,]?|idea[:,]?|tengo una idea[:,]?)\s*/i,'').trim();
+  text=text.charAt(0).toUpperCase()+text.slice(1);
+  return {text,kind,date,time,area};
+}
+
+/* ---------- micrófono ---------- */
+function voiceStart(){
+  if(vz.on)return;
+  vz.err='';vz.final=vz.draft?vz.draft.text+' ':'';vz.interim='';
+  if(!VSR){vz.noSR=true;vzPaint();vzFocusText();return}
+  try{
+    const r=new VSR();r.lang='es-CO';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)vz.final+=x[0].transcript.trim()+' ';else it+=x[0].transcript}vz.interim=it;vzPaint(true)};
+    r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;
+      vz.err=e.error==='not-allowed'||e.error==='service-not-allowed'?'perm':'other';vz.wantStop=true;
+      if(vz.err==='perm')vz.noSR=true};
+    r.onend=()=>{if(vz.on&&!vz.wantStop){try{r.start();return}catch(_){}}vz.on=false;vz.rec=null;vzFinish()};
+    vz.rec=r;vz.on=true;vz.wantStop=false;r.start();
+  }catch(_){vz.on=false;vz.noSR=true;vz.err='other'}
+  vzPaint();
+}
+function voiceStop(){vz.wantStop=true;if(vz.rec){try{vz.rec.stop()}catch(_){vz.on=false;vzFinish()}}else{vz.on=false;vzFinish()}}
+function vzFinish(){
+  const txt=(vz.final+' '+vz.interim).replace(/\s+/g,' ').trim();vz.interim='';
+  if(txt){const p=vzParse(txt);vz.draft=vz.draft?{...vz.draft,text:p.text}:p;if(!vz.draft.touched){Object.assign(vz.draft,{kind:p.kind,date:p.date,time:p.time,area:p.area})}}
+  vzPaint();
+}
+function vzFocusText(){setTimeout(()=>{const t=$('#vzText');if(t){t.focus();t.scrollIntoView({block:'center'})}},120)}
+
+/* ---------- guardar ---------- */
+function vzSave(){
+  const d=vz.draft;if(!d||!d.text.trim())return toast('Primero dicta o escribe algo');
+  const text=d.text.trim(),area=d.area||'',pfx=area?{}:{pf:newPf()},now=Date.now();let to=null;
+  if(d.kind==='pendiente'||(d.kind==='recordatorio'&&d.time)){
+    const x={id:uid(),text,date:d.date||today(),time:d.time||'',area,...pfx,done:false,doneAt:null,created:now,src:'voz',...(d.kind==='recordatorio'?{prio:true}:{})};
+    T().items.push(x);to={t:'task',id:x.id};
+  }else{
+    const n={id:uid(),text,type:d.kind==='recordatorio'?'recordar':d.kind,area,...pfx,remind:d.kind==='recordatorio'?(d.date||today()):(d.date||''),pinned:false,done:false,created:now,src:'voz'};
+    NOTES().items.push(n);to={t:'note',id:n.id};
+  }
+  VZ().items.unshift({id:uid(),text,kind:d.kind,date:d.date||'',time:d.time||'',area,created:now,to});
+  vz.draft=null;vz.final='';save();
+  toast(`🎙️ Guardado en ${to.t==='task'?'Pendientes':'Notas e ideas'}`);
+  if(ui.tab==='voz')RENDER.voz();
+}
+function vzGo(it){
+  if(!it.to)return;
+  if(it.to.t==='task'){const x=T().items.find(y=>y.id===it.to.id);if(x){ui.taskDay=x.date;ui.taskArea=null}setTab('pendientes')}
+  else{ui.noteQ='';setTab('inicio');setTimeout(()=>{const n=document.querySelector(`[data-note="${it.to.id}"]`);if(n){n.scrollIntoView({block:'center'});n.classList.add('flash')}},150)}
+}
+function vzWhere(it){
+  if(!it.to)return '';
+  if(it.to.t==='task'){const x=T().items.find(y=>y.id===it.to.id);if(!x)return '<span class="small muted">Ya no está en Pendientes</span>';
+    return `✅ Pendientes · ${x.date===today()?'hoy':fmtShort(x.date)}${x.time?' · '+fmtTime(x.time):''}${x.done?' · hecho ✓':''}`}
+  const n=NOTES().items.find(y=>y.id===it.to.id);if(!n)return '<span class="small muted">Ya no está en Notas</span>';
+  const ty=NOTE_TYPES[n.type]||NOTE_TYPES.nota;return `${ty.e} Notas e ideas${n.remind?' · ⏰ '+fmtShort(n.remind):''}${n.done?' · archivada':''}`;
+}
+
+/* ---------- pantalla ---------- */
+function vzPaint(onlyLive){
+  if(ui.tab!=='voz')return;
+  if(onlyLive){const l=$('#vzLive');if(l){l.innerHTML=`${esc(vz.final)}<span class="vz-int">${esc(vz.interim)}</span>`;l.scrollTop=l.scrollHeight;return}}
+  RENDER.voz();
+}
+RENDER.voz=function(){
+  const el=$('#sec-voz');if(!el)return;const d=vz.draft,L=VZ().items,A=AREAS();
+  const fb=vz.noSR;
+  el.innerHTML=`
+  <div class="panel vz-hero ${vz.on?'rec':''}">
+    ${fb?`<div class="vz-fb">🎤 <div><b>Dicta con el micrófono del teclado.</b><br><span class="small muted">${vz.err==='perm'?'Este navegador no dejó usar el micrófono de DanniOS.':'Aquí el dictado directo no está disponible.'} Toca la caja de abajo y luego el <b>micrófono 🎤 del teclado</b> de tu iPhone, iPad o Mac: lo que digas se escribe solo.</span></div></div>`
+      :`<button class="vz-mic" id="vzMic" aria-label="${vz.on?'Detener':'Hablar'}">${vz.on?'<span class="vz-stop"></span>':ic('mic')}</button>
+      <div class="vz-st">${vz.on?'<b>Te escucho…</b> Toca para terminar':d?'¿Quieres agregar algo más? Toca y sigue hablando':'<b>Toca y habla</b>'}</div>
+      ${vz.on?`<div class="vz-live" id="vzLive">${esc(vz.final)}<span class="vz-int">${esc(vz.interim)}</span></div>`:''}
+      ${!vz.on&&!d?`<div class="small muted vz-tip">Ejemplos: <i>"Recuérdame llamar a la EPS mañana a las 3 de la tarde"</i> · <i>"Idea para un reel sobre límites sanos"</i> · <i>"Tengo que comprar la arena de las niñas el viernes"</i></div>`:''}`}
+  </div>
+  ${(d||fb)&&!vz.on?vzReviewHTML(d||{text:'',kind:'nota',date:'',time:'',area:''}):''}
+  <div class="panel">
+    <div class="panel-head"><span class="ph-icon">${ic('mic')}</span><div style="margin-right:auto"><h3 style="margin:0">Lo que has dictado</h3><div class="small muted">${L.length?`${L.length} ${L.length===1?'nota de voz':'notas de voz'} · cada una ya quedó guardada en su lugar`:'Aquí verás todo lo que dictes'}</div></div></div>
+    ${L.length?`<div class="vz-list">${L.slice(0,ui.vzMore?500:30).map(it=>{const k=VZ_KINDS[it.kind]||VZ_KINDS.nota,a=it.area?areaOf(it.area):null;
+      return `<div class="vz-it"><div class="vz-it-top"><span class="vz-k">${k.e} ${k.l}</span>${a?`<span class="note-area">${a.emoji} ${esc(a.name)}</span>`:''}<span class="small muted" style="margin-left:auto">${relDays(iso(new Date(it.created)))} · ${fmtTime(new Date(it.created).toTimeString().slice(0,5))}</span></div>
+        <div class="vz-it-t">${esc(it.text)}</div>
+        <div class="vz-it-f"><button class="link small" data-vzgo="${it.id}">${vzWhere(it)} ›</button><button class="vz-x" data-vzdel="${it.id}" title="Quitar de esta lista (no borra el pendiente ni la nota)">✕</button></div></div>`}).join('')}</div>
+      ${L.length>30&&!ui.vzMore?'<button class="link small" id="vzMore">Ver todas</button>':''}`:'<div class="empty">Todavía no has dictado nada.</div>'}
+  </div>`;
+  const mic=$('#vzMic');if(mic)mic.onclick=()=>vz.on?voiceStop():voiceStart();
+  if(d||fb)vzBindReview();
+  $$('[data-vzgo]',el).forEach(b=>b.onclick=()=>{const it=L.find(x=>x.id===b.dataset.vzgo);if(it)vzGo(it)});
+  $$('[data-vzdel]',el).forEach(b=>b.onclick=()=>{VZ().items=VZ().items.filter(x=>x.id!==b.dataset.vzdel);save();RENDER.voz()});
+  const mo=$('#vzMore');if(mo)mo.onclick=()=>{ui.vzMore=true;RENDER.voz()};
+};
+function vzReviewHTML(d){
+  const A=AREAS();
+  return `<div class="panel vz-rev">
+    <div class="panel-head"><h3 style="margin:0">Revisa y guarda</h3><span class="small muted" style="margin-left:auto">Puedes corregir lo que haga falta</span></div>
+    <textarea id="vzText" rows="3" placeholder="Toca aquí y dicta con el 🎤 del teclado, o escribe…">${esc(d.text)}</textarea>
+    <div class="vz-kinds">${Object.entries(VZ_KINDS).map(([k,v])=>`<button class="vz-kb ${d.kind===k?'on':''}" data-vzk="${k}">${v.e} ${v.l}</button>`).join('')}</div>
+    <div class="vz-row">
+      <label class="field">${d.kind==='nota'||d.kind==='idea'?'Recordarme el (opcional)':'Fecha'}<input type="date" id="vzDate" value="${d.date||''}"></label>
+      ${d.kind==='pendiente'||d.kind==='recordatorio'?`<label class="field">Hora (opcional)<input type="time" id="vzTime" value="${d.time||''}"></label>`:''}
+      <label class="field">Área<select id="vzArea">${[...A,NO_AREA].map(a=>`<option value="${a.id}" ${a.id===(d.area||'')?'selected':''}>${a.emoji} ${esc(a.name)}</option>`).join('')}</select></label>
+    </div>
+    <div class="small muted vz-dest">Se guardará en <b>${d.kind==='pendiente'||(d.kind==='recordatorio'&&d.time)?'✅ Pendientes':'💡 Notas e ideas'}</b>${d.kind==='recordatorio'?(d.time?' con aviso a esa hora':' como "Para recordar", y te sale en el aviso "No olvides"'):''}.</div>
+    <div class="vz-btns"><button class="btn" id="vzCancel">Descartar</button><button class="btn primary" id="vzOk">Guardar</button></div>
+  </div>`;
+}
+function vzBindReview(){
+  if(!vz.draft)vz.draft={text:'',kind:'nota',date:'',time:'',area:''};
+  const d=vz.draft,ta=$('#vzText');
+  ta.oninput=()=>{d.text=ta.value};
+  ta.onblur=()=>{if(!d.touched&&ta.value.trim()){const p=vzParse(ta.value);const ch=p.kind!==d.kind||p.date!==d.date||p.time!==d.time||p.area!==d.area;if(ch&&!d.touched){Object.assign(d,{kind:p.kind,date:p.date,time:p.time,area:p.area});RENDER.voz()}}};
+  $$('[data-vzk]').forEach(b=>b.onclick=()=>{d.text=ta.value;d.kind=b.dataset.vzk;d.touched=true;RENDER.voz()});
+  $('#vzDate').onchange=e=>{d.date=e.target.value;d.touched=true};
+  const tm=$('#vzTime');if(tm)tm.onchange=e=>{d.time=e.target.value;d.touched=true;RENDER.voz()};
+  $('#vzArea').onchange=e=>{d.area=e.target.value;d.touched=true};
+  $('#vzCancel').onclick=()=>{if(d.text.trim()&&!confirm('¿Descartar lo que dictaste?'))return;vz.draft=null;vz.final='';RENDER.voz()};
+  $('#vzOk').onclick=()=>{d.text=ta.value;vzSave()};
+}
+function voiceQuick(){setTab('voz');voiceStart();if(vz.noSR)vzFocusText()}
+
 
 /* =========================================================
    FRASES QUE EMPODERAN (banner superior)
@@ -6413,7 +6633,7 @@ function mobileBar(){
   document.body.dataset.tab=cur;
 }
 function quickAdd(){
-  const opt=[['📝','Pendiente','Algo que tienes que hacer',()=>{setTab('pendientes');setTimeout(()=>{const t=$('#tText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],
+  const opt=[['🎙️','Dictar por voz','Habla y DanniOS lo guarda',()=>voiceQuick()],['📝','Pendiente','Algo que tienes que hacer',()=>{setTab('pendientes');setTimeout(()=>{const t=$('#tText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],
     ['💸','Gasto','Lo que acabas de pagar',()=>editTx(null,'gasto')],
     ['💰','Ingreso','Un pago que recibiste',()=>editTx(null,'ingreso')],
     ['💡','Nota o idea','Para no olvidarla',()=>{setTab('inicio');setTimeout(()=>{const t=$('#nText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],

@@ -20,7 +20,7 @@ function mobileBar(){
   document.body.dataset.tab=cur;
 }
 function quickAdd(){
-  const opt=[['📝','Pendiente','Algo que tienes que hacer',()=>{setTab('pendientes');setTimeout(()=>{const t=$('#tText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],
+  const opt=[['🎙️','Dictar por voz','Habla y DanniOS lo guarda',()=>voiceQuick()],['📝','Pendiente','Algo que tienes que hacer',()=>{setTab('pendientes');setTimeout(()=>{const t=$('#tText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],
     ['💸','Gasto','Lo que acabas de pagar',()=>editTx(null,'gasto')],
     ['💰','Ingreso','Un pago que recibiste',()=>editTx(null,'ingreso')],
     ['💡','Nota o idea','Para no olvidarla',()=>{setTab('inicio');setTimeout(()=>{const t=$('#nText');if(t){t.scrollIntoView({block:'center'});t.focus()}},80)}],

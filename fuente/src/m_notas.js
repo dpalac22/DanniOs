@@ -32,7 +32,7 @@ function notesPanelHTML(){
     <div class="panel-head"><span class="ph-icon">${ic('bulb')}</span><div style="margin-right:auto"><h3 style="margin:0">Notas e ideas</h3><div class="small muted">${act.length?`${act.length} activa${act.length>1?'s':''} · ${act.filter(n=>n.type==='idea').length} ideas · ${act.filter(n=>n.type==='recordar').length} para recordar`:'Anota lo que no quieres olvidar'}</div></div>
       <input type="search" id="nQ" placeholder="Buscar en notas…" value="${esc(ui.noteQ||'')}" style="width:190px;padding:7px 10px"></div>
     <div class="note-new">
-      <textarea id="nText" rows="1" placeholder="Escribe una idea, nota o algo que debas recordar… (Enter para guardar · Shift+Enter nueva línea)"></textarea>
+      <textarea id="nText" rows="1" placeholder="Escribe una idea, nota o algo que debas recordar… (Enter para guardar · Shift+Enter nueva línea)"></textarea><button class="vz-inl" id="nVoz" type="button" title="Dictar por voz">${ic('mic')}</button>
       <div class="note-opts">
         <div class="seg">${Object.entries(NOTE_TYPES).map(([k,v])=>`<button data-nt="${k}" class="${ty===k?'on':''}">${v.e} ${v.l}</button>`).join('')}</div>
         <div class="area-pick" style="margin:0">${A.map(a=>`<button class="area-chip ${sel===a.id?'on':''}" data-na="${a.id}" style="--ac:${a.color}">${a.emoji} ${esc(a.name)}</button>`).join('')}<button class="area-chip ${sel===''?'on':''}" data-na="" style="--ac:#94a3b8">📌 Sin área</button></div>
@@ -52,6 +52,7 @@ const notePfCtx=()=>ui.tab==='inicio'?(ui.homePf||'all'):(ui.pf||'all');
 function rerenderNotes(focus){const box=$('#notesBox');if(!box)return;box.outerHTML=withPf(notePfCtx(),notesPanelHTML);bindNotes();if(focus){const f=$(focus);if(f){f.focus();if(f.setSelectionRange)f.setSelectionRange(f.value.length,f.value.length)}}}
 function bindNotes(){
   const box=$('#notesBox');if(!box)return;const M=NOTES();
+  const nv=$('#nVoz');if(nv)nv.onclick=()=>voiceQuick();
   const ta=$('#nText');const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px'};ta.oninput=grow;
   const addNote=()=>{const text=ta.value.trim();if(!text)return ta.focus();
     const ar0=M.lastArea??'',arOk=ar0===''||withPf(notePfCtx(),areasIn).some(a=>a.id===ar0)?ar0:'';M.items.push({id:uid(),text,type:M.lastType||'idea',area:arOk,...(arOk?{}:{pf:withPf(notePfCtx(),()=>newPf())}),remind:val('nRem')||'',pinned:false,done:false,created:Date.now()});
