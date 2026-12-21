@@ -33,11 +33,12 @@ async function seal(raw,text){const iv=crypto.getRandomValues(new Uint8Array(12)
 async function unseal(raw,o){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:sunb64(o.iv)},await aesKey(raw),sunb64(o.ct));return new TextDecoder().decode(pt)}
 
 /* ---------- Google: permisos ---------- */
-async function syncConnectGoogle(cid,cs){
+async function syncConnectGoogle(cid,cs,mode){
   const v=b64url(crypto.getRandomValues(new Uint8Array(32)));
   const ch=b64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));
-  localStorage.setItem(SYNCPKCE,JSON.stringify({v,cid,cs,t:Date.now()}));
-  const p=new URLSearchParams({client_id:cid,redirect_uri:syncRedirect(),response_type:'code',scope:SYNC_SCOPE,access_type:'offline',prompt:'consent',code_challenge:ch,code_challenge_method:'S256',state:'dannios-sync'});
+  localStorage.setItem(SYNCPKCE,JSON.stringify({v,cid,cs,t:Date.now(),mode:mode||'drive'}));
+  const cal=mode==='cal'||(SY()&&SY().cal);
+  const p=new URLSearchParams({client_id:cid,redirect_uri:syncRedirect(),response_type:'code',scope:SYNC_SCOPE+(cal?' '+CAL_SCOPE:''),access_type:'offline',prompt:'consent',include_granted_scopes:'true',code_challenge:ch,code_challenge_method:'S256',state:mode==='cal'?'dannios-cal':'dannios-sync'});
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p;
 }
 async function tokenReq(params){
@@ -52,7 +53,7 @@ async function syncToken(){
 }
 /* al volver de Google con ?code=… */
 async function syncHandleReturn(){
-  const q=new URLSearchParams(location.search);if(q.get('state')!=='dannios-sync')return false;
+  const q=new URLSearchParams(location.search),st=q.get('state');if(st!=='dannios-sync'&&st!=='dannios-cal')return false;
   history.replaceState(null,'',syncRedirect()+location.hash);
   if(q.get('error')){toast('No se conectó con Google: '+esc(q.get('error')),'bad');return true}
   let pk=null;try{pk=JSON.parse(localStorage.getItem(SYNCPKCE)||'null')}catch(e){}
@@ -62,6 +63,16 @@ async function syncHandleReturn(){
     const j=await tokenReq({code:q.get('code'),client_id:pk.cid,client_secret:pk.cs,redirect_uri:syncRedirect(),grant_type:'authorization_code',code_verifier:pk.v});
     if(!j.refresh_token)throw new Error('Google no entregó el permiso permanente. Inténtalo de nuevo.');
     syncTok={t:j.access_token,exp:Date.now()+(j.expires_in||3600)*1000};
+    if(st==='dannios-cal'){
+      const c=SY();if(!c||!c.k)throw new Error('Primero conecta Google Drive en este dispositivo.');
+      if(!String(j.scope||'').includes('calendar.app.created'))throw new Error('No marcaste el permiso de Google Calendar. Inténtalo de nuevo y deja marcadas todas las casillas.');
+      c.rt=j.refresh_token;c.cal=true;c.credT=Date.now();setSY(c);
+      toast('📅 Conectando Google Calendar… estoy creando tus 4 calendarios DanniOS.','',6000);
+      await syncNow({force:true});const r=await gcalRun({manual:true});
+      if(started)render();
+      if(r)toast('📅 ¡Listo! Google Calendar quedó conectado. Tus otros dispositivos lo reciben solos.','',9000);
+      return true;
+    }
     setSY({cid:pk.cid,cs:pk.cs,rt:j.refresh_token,on:false});
     syncAskPass(true);
   }catch(e){toast('No pude terminar la conexión con Google: '+esc(e.message),'bad')}
@@ -128,9 +139,10 @@ async function syncNow(opts={}){
     let merged=local,remoteData=null;
     if(remote&&remote.doc&&remote.doc.ct){
       try{remoteData=JSON.parse(await unseal(raw,remote.doc))}catch(e){throw new Error('clave')}
+      if(remote.doc.cred&&(+remote.doc.credT||0)>(+c.credT||0)){try{const cr=JSON.parse(await unseal(raw,remote.doc.cred));Object.assign(c,{cid:cr.cid,cs:cr.cs,rt:cr.rt,cal:!!cr.cal,credT:+remote.doc.credT});setSY(c);syncTok=null;if(c.cal)scheduleGcal(3000)}catch(e){}}
       merged=merge3(base||{},local,remoteData);
     }
-    const changedHere=!sEq(merged,local), changedThere=!remoteData||!sEq(merged,remoteData);
+    const changedHere=!sEq(merged,local), changedThere=!remoteData||!sEq(merged,remoteData)||(+c.credT||0)>(+(remote&&remote.doc&&remote.doc.credT)||0);
     if(changedHere){
       const keep={};SYNC_LOCAL.forEach(p=>keep[p]=pathGet(state,p));
       const next=JSON.parse(JSON.stringify(merged));SYNC_LOCAL.forEach(p=>pathSet(next,p,keep[p]));
@@ -139,11 +151,14 @@ async function syncNow(opts={}){
     }
     if(changedThere){
       const sealed=await seal(raw,JSON.stringify(merged));
-      await drivePush(remote&&remote.id,{v:1,app:'DanniOS',salt:c.s,iv:sealed.iv,ct:sealed.ct,at:new Date().toISOString(),by:c.dev||''});
+      const doc={v:1,app:'DanniOS',salt:c.s,iv:sealed.iv,ct:sealed.ct,at:new Date().toISOString(),by:c.dev||''};
+      if(c.credT){doc.credT=c.credT;doc.cred=await seal(raw,JSON.stringify({cid:c.cid,cs:c.cs,rt:c.rt,cal:!!c.cal}))}
+      else if(remote&&remote.doc&&remote.doc.cred){doc.credT=remote.doc.credT;doc.cred=remote.doc.cred}
+      await drivePush(remote&&remote.id,doc);
     }
     localStorage.setItem(SYNCBASE,JSON.stringify(merged));
     c.last=Date.now();c.err='';setSY(c);syncLastErr='';syncErrShown=0;
-    syncPaint();
+    syncPaint();if(changedHere)scheduleGcal(4000);
     return {changedHere,changedThere};
   }catch(e){
     syncLastErr=e.message==='clave'?'La clave de sincronización no coincide con la de tus otros dispositivos.':(!navigator.onLine?'Sin internet: se sincroniza cuando vuelva la conexión.':e.message);
@@ -152,7 +167,7 @@ async function syncNow(opts={}){
     syncPaint();return false;
   }finally{syncBusy=false}
 }
-function scheduleSync(ms=4000){if(!syncOn()||syncApplying)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),ms)}
+function scheduleSync(ms=4000){if(!syncOn()||syncApplying)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),ms);if(typeof scheduleGcal==='function')scheduleGcal(ms+6000)}
 function syncBoot(){
   syncHandleReturn().then(handled=>{if(!handled&&syncOn())syncNow({force:true})});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync(500);else if(syncOn())syncNow({force:true})});
@@ -209,14 +224,14 @@ async function syncMakeCode(pass){
   const c=SY();const salt=crypto.getRandomValues(new Uint8Array(16));
   const raw=await syncDerive(pass,salt);
   if(c.s){const test=await syncDerive(pass,sunb64(c.s));if(sb64(test)!==c.k)throw new Error('Esa no es tu clave de sincronización.')}
-  const sealed=await seal(raw,JSON.stringify({cid:c.cid,cs:c.cs,rt:c.rt}));
+  const sealed=await seal(raw,JSON.stringify({cid:c.cid,cs:c.cs,rt:c.rt,cal:!!c.cal,credT:c.credT||0}));
   return 'DANNIOS-'+sb64(new TextEncoder().encode(JSON.stringify({s:sb64(salt),iv:sealed.iv,ct:sealed.ct})));
 }
 async function syncUseCode(code,pass){
   code=String(code||'').replace(/\s+/g,'');if(!code.startsWith('DANNIOS-'))throw new Error('Ese no parece un código de DanniOS. Cópialo completo.');
   let o;try{o=JSON.parse(new TextDecoder().decode(sunb64(code.slice(8))))}catch(e){throw new Error('El código está incompleto. Cópialo completo otra vez.')}
   let cred;try{cred=JSON.parse(await unseal(await syncDerive(pass,sunb64(o.s)),o))}catch(e){throw new Error('La clave no coincide con la de tu otro dispositivo.')}
-  setSY({cid:cred.cid,cs:cred.cs,rt:cred.rt,on:false});
+  setSY({cid:cred.cid,cs:cred.cs,rt:cred.rt,cal:!!cred.cal,credT:cred.credT||0,on:false});
   await syncSetPass(pass);
 }
 
@@ -233,13 +248,15 @@ function syncPanelHTML(){
   if(syncOn())return `<div class="panel" id="syncPanel"><h3>☁️ Tus dispositivos</h3>
     <p class="small" style="margin-top:0;line-height:1.8">Este dispositivo (<b>${esc(c.dev||syncDevName())}</b>) se sincroniza solo con tu Google Drive, cifrado con tu clave.<br>Estado: <span id="syncStat">${syncStatHTML()}</span></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm" id="syNow">🔄 Sincronizar ahora</button><button class="btn sm" id="syCode">📲 Agregar otro dispositivo</button><button class="btn ghost sm" id="syOff">Desconectar este dispositivo</button></div>
-    <p class="small muted" style="margin-bottom:0">Se sincronizan todos tus datos. Las fotos y archivos adjuntos se quedan en el dispositivo donde los agregaste.</p></div>`;
+    <p class="small muted">Se sincronizan todos tus datos. Las fotos y archivos adjuntos se quedan en el dispositivo donde los agregaste.</p>
+    ${gcPanelHTML()}</div>`;
   return `<div class="panel" id="syncPanel"><h3>☁️ Tus dispositivos</h3>
     <p class="small" style="margin-top:0;line-height:1.6">Ten DanniOS en tu Mac, iPhone y iPad con la misma información. Tus datos se guardan <b>cifrados</b> en una carpeta oculta de <b>tu</b> Google Drive y cada dispositivo se pone al día solo.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${isWeb()?'<button class="btn primary sm" id="syGo">Conectar con Google Drive</button>':''}<button class="btn sm" id="syHave">📲 Tengo un código de otro dispositivo</button></div>
     ${isWeb()?'':'<p class="small muted" style="margin-bottom:0">La conexión con Google se hace desde la dirección web de DanniOS. Aquí puedes usar un código creado en otro dispositivo ya conectado.</p>'}</div>`;
 }
 function bindSyncPanel(){
+  bindGcPanel();
   if($('#syNow'))$('#syNow').onclick=async()=>{const r=await syncNow({force:true});if(r)toast(r.changedHere?'☁️ Listo: trajimos cambios de tus otros dispositivos':'☁️ Todo al día')};
   if($('#syOff'))$('#syOff').onclick=()=>{if(!confirm('¿Desconectar este dispositivo? Tus datos se quedan aquí y en tus otros dispositivos; solo dejará de sincronizarse.'))return;setSY(null);localStorage.removeItem(SYNCBASE);RENDER.ajustes();syncPaint();toast('Este dispositivo ya no se sincroniza')};
   if($('#syCode'))$('#syCode').onclick=()=>openModal('📲 Agregar otro dispositivo',`

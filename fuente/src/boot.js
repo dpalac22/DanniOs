@@ -33,7 +33,7 @@ function startApp(){
   if(pfNew)setTimeout(()=>toast('✨ Ahora DanniOS tiene perfiles: Personal, Wë Wellnëss, Danni Padu y Go-To. Cámbialos arriba a la izquierda. Tu información se conservó completa.','',10000),800);
   if(moved)toast(`↪ ${moved} ${moved===1?'tarea pendiente se trasladó':'tareas pendientes se trasladaron'} a hoy`);
   if(seeded)toast(`💰 Cargué ${seeded} movimientos de tu cuenta Bancolombia (agosto a noviembre de 2026). Los encuentras en Finanzas, mes a mes.`,'',9000);
-  initMacBackup();renderAffirm();afArm();syncBoot();setTimeout(syncPaint,50);
+  initMacBackup();renderAffirm();afArm();syncBoot();gcBoot();setTimeout(syncPaint,50);
   setTimeout(()=>{checkReminders();weeklyCheck()},2500);
   setTimeout(igAutoSync,4000);setInterval(igAutoSync,3600e3);
   setInterval(()=>{checkReminders();weeklyCheck()},30000);

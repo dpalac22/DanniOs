@@ -27,5 +27,6 @@ m_avisosmac.js
 m_semana.js
 m_instagram.js
 m_sync.js
+m_gcal.js
 m_ajustes.js
 boot.js
