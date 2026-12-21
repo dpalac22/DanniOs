@@ -69,7 +69,7 @@ function patientDetail(p){
       </div>
       <div>
         <div class="subhead" style="margin-top:0">Tareas pendientes de este paciente</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="tkT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="tkD" style="width:140px;padding:6px 8px"><button class="btn sm" id="tkAdd">${ic('plus')}</button></div>
+        <div class="addrow" style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="tkT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="tkD" style="width:140px;padding:6px 8px"><button class="btn sm" id="tkAdd">${ic('plus')}</button></div>
         ${tasks.map(k=>`<div class="task ${k.done?'done':''}" style="padding:9px 11px;margin-bottom:6px"><button class="check" data-tk="${k.id}">✓</button><div class="task-main"><div class="task-text">${esc(k.text)}</div>${k.due?`<div class="task-meta"><span style="${!k.done&&k.due<t?'color:var(--bad);font-weight:600':''}">${fmtShort(k.due)} · ${relDays(k.due)}</span></div>`:''}</div><div class="task-actions"><button data-tkdel="${k.id}">✕</button></div></div>`).join('')||'<div class="small muted">Sin tareas pendientes 🎉</div>'}
       </div>
     </div>

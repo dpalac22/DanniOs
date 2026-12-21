@@ -488,7 +488,7 @@ function renderTop(){
   const s=SECTIONS[ui.tab],t=today(),P=state.profile;
   const h=new Date().getHours(),greet=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const title=ui.tab==='inicio'?`<div><div class="hi">${greet} ✿</div><h1>Bienvenida, <em>${esc(P.name||'Danni')}</em></h1></div>`
-    :`<div><h1>${s.t}</h1><div class="sub">${pfChip(ui.pf||'all')} ${s.sub||''}</div></div>`;
+    :`<div><h1 class="${s.t.length>15?'long':''}">${s.t}</h1><div class="sub">${pfChip(ui.pf||'all')} ${s.sub||''}</div></div>`;
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
   $('#topbar').innerHTML=`<button class="circle-btn menu-btn" id="menuBtn" aria-label="Menú">${ic('menu')}</button>
     <select class="pfsel" id="pfTop" title="Cambiar de perfil" style="--pc:${pfOf(ui.pf||'all').color}">${[ALLPF,...PROFILES()].map(p=>`<option value="${p.id}" ${(ui.pf||'all')===p.id?'selected':''}>${p.emoji} ${esc(p.name)}</option>`).join('')}</select>

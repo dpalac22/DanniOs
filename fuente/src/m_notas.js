@@ -36,7 +36,7 @@ function notesPanelHTML(){
       <div class="note-opts">
         <div class="seg">${Object.entries(NOTE_TYPES).map(([k,v])=>`<button data-nt="${k}" class="${ty===k?'on':''}">${v.e} ${v.l}</button>`).join('')}</div>
         <div class="area-pick" style="margin:0">${A.map(a=>`<button class="area-chip ${sel===a.id?'on':''}" data-na="${a.id}" style="--ac:${a.color}">${a.emoji} ${esc(a.name)}</button>`).join('')}<button class="area-chip ${sel===''?'on':''}" data-na="" style="--ac:#94a3b8">📌 Sin área</button></div>
-        <label class="small muted" style="display:flex;gap:6px;align-items:center;margin-left:auto">Recordarme el<input type="date" id="nRem" style="padding:5px 8px"></label>
+        <label class="small muted nrem-l" style="display:flex;gap:6px;align-items:center;margin-left:auto">Recordarme el<input type="date" id="nRem" style="padding:5px 8px"></label>
         <button class="btn primary sm" id="nAdd">Guardar</button>
       </div>
     </div>

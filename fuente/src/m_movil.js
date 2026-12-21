@@ -42,3 +42,10 @@ function mobileTop(){
 document.addEventListener('focusin',e=>{if(isPhone()&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},300)});
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bellBtn');if(b)document.documentElement.style.setProperty('--bellTop',Math.round(b.getBoundingClientRect().bottom+8)+'px')},true);
+/* En el celular: al tocar un paciente o una empresa, bajar directo a su ficha */
+document.addEventListener('click',e=>{
+  if(!matchMedia('(max-width:700px)').matches)return;
+  const b=e.target.closest&&e.target.closest('[data-pt],[data-co]');if(!b)return;
+  setTimeout(()=>{const d=document.querySelector('.section.on .pt-layout>:nth-child(2)');
+    if(d){const y=d.getBoundingClientRect().top+scrollY-((document.querySelector('.topbar')||{}).offsetHeight||0)-8;scrollTo({top:y,behavior:'smooth'})}},60);
+});

@@ -1058,6 +1058,35 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
   #bellBox.open{position:fixed!important;left:12px!important;right:12px!important;width:auto!important;top:var(--bellTop,90px)!important;max-height:65vh;overflow:auto;z-index:80;transform:none!important}
   #nRem{flex:1}
 }
+
+/* ---------- iPhone v3: nada más ancho que la pantalla ---------- */
+@media (max-width:700px){
+  .tile .th{flex-direction:column;align-items:flex-start;gap:8px;padding-right:0}
+  .tile .tv{font-size:26px}
+  .cal .wd{padding:4px 0;text-align:center;letter-spacing:0;font-size:10.5px}
+  .topbar h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar h1.long{font-size:21px!important}
+}
+
+@media (max-width:700px){
+  .addrow{flex-wrap:wrap}.addrow input[type=text]{flex:1 1 100%!important}.addrow input[type=date]{flex:1;width:auto!important}
+  .nrem-l{margin-left:0!important;flex:1 1 100%;white-space:nowrap}.nrem-l input{flex:1 1 0;width:auto!important;min-width:0}.nrem-l{min-width:0}
+}
+
+@media (max-width:1050px){
+  .planner,.task-layout,.cal-layout,.pt-layout,.bank,.sem-layout,.mk-layout{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:700px){
+  html,body{overflow-x:hidden;max-width:100%}
+  .main{overflow-x:clip;max-width:100vw}
+  .fin-grid,.set-grid,.two,.grid2:not(.keep2){grid-template-columns:minmax(0,1fr)!important}
+  .grid3,.mini3{grid-template-columns:minmax(0,1fr)!important}
+  .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .main .panel,.main .stat,.main section>*{min-width:0;max-width:100%}
+  .main input,.main select,.main textarea,.modal input,.modal select,.modal textarea{max-width:100%;min-width:0}
+  .main .panel,.modal{overflow-wrap:break-word}
+  .main img,.main video,.main canvas{max-width:100%;height:auto}
+}
 </style>
 </head>
 <body>
@@ -1568,7 +1597,7 @@ function renderTop(){
   const s=SECTIONS[ui.tab],t=today(),P=state.profile;
   const h=new Date().getHours(),greet=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const title=ui.tab==='inicio'?`<div><div class="hi">${greet} ✿</div><h1>Bienvenida, <em>${esc(P.name||'Danni')}</em></h1></div>`
-    :`<div><h1>${s.t}</h1><div class="sub">${pfChip(ui.pf||'all')} ${s.sub||''}</div></div>`;
+    :`<div><h1 class="${s.t.length>15?'long':''}">${s.t}</h1><div class="sub">${pfChip(ui.pf||'all')} ${s.sub||''}</div></div>`;
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
   $('#topbar').innerHTML=`<button class="circle-btn menu-btn" id="menuBtn" aria-label="Menú">${ic('menu')}</button>
     <select class="pfsel" id="pfTop" title="Cambiar de perfil" style="--pc:${pfOf(ui.pf||'all').color}">${[ALLPF,...PROFILES()].map(p=>`<option value="${p.id}" ${(ui.pf||'all')===p.id?'selected':''}>${p.emoji} ${esc(p.name)}</option>`).join('')}</select>
@@ -3658,7 +3687,7 @@ function notesPanelHTML(){
       <div class="note-opts">
         <div class="seg">${Object.entries(NOTE_TYPES).map(([k,v])=>`<button data-nt="${k}" class="${ty===k?'on':''}">${v.e} ${v.l}</button>`).join('')}</div>
         <div class="area-pick" style="margin:0">${A.map(a=>`<button class="area-chip ${sel===a.id?'on':''}" data-na="${a.id}" style="--ac:${a.color}">${a.emoji} ${esc(a.name)}</button>`).join('')}<button class="area-chip ${sel===''?'on':''}" data-na="" style="--ac:#94a3b8">📌 Sin área</button></div>
-        <label class="small muted" style="display:flex;gap:6px;align-items:center;margin-left:auto">Recordarme el<input type="date" id="nRem" style="padding:5px 8px"></label>
+        <label class="small muted nrem-l" style="display:flex;gap:6px;align-items:center;margin-left:auto">Recordarme el<input type="date" id="nRem" style="padding:5px 8px"></label>
         <button class="btn primary sm" id="nAdd">Guardar</button>
       </div>
     </div>
@@ -4206,7 +4235,7 @@ function patientDetail(p){
       </div>
       <div>
         <div class="subhead" style="margin-top:0">Tareas pendientes de este paciente</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="tkT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="tkD" style="width:140px;padding:6px 8px"><button class="btn sm" id="tkAdd">${ic('plus')}</button></div>
+        <div class="addrow" style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="tkT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="tkD" style="width:140px;padding:6px 8px"><button class="btn sm" id="tkAdd">${ic('plus')}</button></div>
         ${tasks.map(k=>`<div class="task ${k.done?'done':''}" style="padding:9px 11px;margin-bottom:6px"><button class="check" data-tk="${k.id}">✓</button><div class="task-main"><div class="task-text">${esc(k.text)}</div>${k.due?`<div class="task-meta"><span style="${!k.done&&k.due<t?'color:var(--bad);font-weight:600':''}">${fmtShort(k.due)} · ${relDays(k.due)}</span></div>`:''}</div><div class="task-actions"><button data-tkdel="${k.id}">✕</button></div></div>`).join('')||'<div class="small muted">Sin tareas pendientes 🎉</div>'}
       </div>
     </div>
@@ -4339,7 +4368,7 @@ function companyDetail(c){
     <div class="two" style="margin-top:6px">
       <div><div class="subhead" style="margin-top:0">Programadas</div>${prog.map(actRow).join('')||'<div class="small muted">Nada programado.</div>'}</div>
       <div><div class="subhead" style="margin-top:0">Pendientes con esta empresa</div>
-        <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="ctT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="ctD" style="width:140px;padding:6px 8px"><button class="btn sm" id="ctA">${ic('plus')}</button></div>
+        <div class="addrow" style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="ctT" placeholder="Ej: Enviar informe" style="flex:1"><input type="date" id="ctD" style="width:140px;padding:6px 8px"><button class="btn sm" id="ctA">${ic('plus')}</button></div>
         ${tasks.map(k=>`<div class="task ${k.done?'done':''}" style="padding:9px 11px;margin-bottom:6px"><button class="check" data-ctk="${k.id}">✓</button><div class="task-main"><div class="task-text">${esc(k.text)}</div>${k.due?`<div class="task-meta"><span style="${!k.done&&k.due<t?'color:var(--bad);font-weight:600':''}">${fmtShort(k.due)} · ${relDays(k.due)}</span></div>`:''}</div><div class="task-actions"><button data-ctx="${k.id}">✕</button></div></div>`).join('')||'<div class="small muted">Sin pendientes 🎉</div>'}</div>
     </div>
     <div class="subhead">Historial de actividades</div>${past.map(actRow).join('')||'<div class="small muted">Aún no hay actividades realizadas.</div>'}
@@ -6406,6 +6435,13 @@ function mobileTop(){
 document.addEventListener('focusin',e=>{if(isPhone()&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},300)});
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bellBtn');if(b)document.documentElement.style.setProperty('--bellTop',Math.round(b.getBoundingClientRect().bottom+8)+'px')},true);
+/* En el celular: al tocar un paciente o una empresa, bajar directo a su ficha */
+document.addEventListener('click',e=>{
+  if(!matchMedia('(max-width:700px)').matches)return;
+  const b=e.target.closest&&e.target.closest('[data-pt],[data-co]');if(!b)return;
+  setTimeout(()=>{const d=document.querySelector('.section.on .pt-layout>:nth-child(2)');
+    if(d){const y=d.getBoundingClientRect().top+scrollY-((document.querySelector('.topbar')||{}).offsetHeight||0)-8;scrollTo({top:y,behavior:'smooth'})}},60);
+});
 
 
 /* =========================================================
