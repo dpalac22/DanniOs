@@ -55,7 +55,7 @@ function homeRender(hp){
     <span class="th"><span class="tic">${ic(icon)}</span>${title}</span><span class="exp">${ic('arrow')}</span>
     <span class="tv ${small?'sm':''}">${v}</span>${extra}<span class="ts">${sub}</span></button>`;
   const hpTabs=`<div class="home-pf">${[ALLPF,...PROFILES()].map(p=>`<button class="pfbtn ${hp===p.id?'on':''}" data-hpf="${p.id}" style="--pc:${p.color}"><span class="e">${p.emoji}</span><span class="n">${esc(p.name)}</span></button>`).join('')}</div>`;
-  el.innerHTML=hpTabs+notesPanelHTML()+`<div class="home">
+  el.innerHTML=hpTabs+midiaCardHTML()+notesPanelHTML()+`<div class="home">
    <div class="hcol">
     <div class="panel">
       <div class="panel-head"><span class="ph-icon">${ic('pulse')}</span><h3>Tu resumen</h3><span class="small muted">${fmtLong(t)}</span></div>
@@ -113,6 +113,7 @@ function homeRender(hp){
     </div>
    </div>
   </div>`;
+  if(typeof bindMidiaCard==='function')bindMidiaCard(el);
   $$('[data-go]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.go;if(SEC_PF[k]&&hp!=='all'&&SEC_PF[k].includes(hp))ui.pf=hp;setTab(k)});
   $$('[data-hpf]',el).forEach(b=>b.onclick=()=>{ui.homePf=b.dataset.hpf;saveUI();RENDER.inicio()});
   bindNotes();

@@ -12,6 +12,7 @@ m_recurrentes.js
 m_vinculos.js
 m_notas.js
 m_voz.js
+m_midia.js
 m_frases.js
 m_calendario.js
 m_salud.js

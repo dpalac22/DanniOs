@@ -1136,6 +1136,90 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .done-sec .mom-line{background:color-mix(in srgb,#16a34a 30%,transparent)}
 .done-sec .trow{opacity:.72}
 .pd-alldone{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,#16a34a 10%,var(--card));border:1px solid color-mix(in srgb,#16a34a 30%,var(--line));margin-bottom:10px;font-size:14.5px}
+
+/* ---------- Mi día ---------- */
+:root{--md1:#ef4444;--md2:#f59e0b;--md3:#a3a3a3;--md4:#22c55e;--md5:#8b5cf6}
+.md-card{background:linear-gradient(135deg,color-mix(in srgb,#22c55e 9%,var(--card)),color-mix(in srgb,#8b5cf6 9%,var(--card)));margin-bottom:16px}
+.md-card-top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:10px}
+.md-kick{font-size:12.5px;color:var(--muted);font-weight:600}
+.md-q{font-family:var(--serif);font-size:20px;margin-top:2px}
+.md-moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.md-moods button{border:1px solid var(--line2);background:var(--card);border-radius:16px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text);transition:transform .1s}
+.md-moods button span{font-size:28px;line-height:1}
+.md-moods button small{font-size:11px;color:var(--muted)}
+.md-moods button.on{border-color:#8b5cf6;background:color-mix(in srgb,#8b5cf6 14%,var(--card));transform:scale(1.04)}
+.md-moods.sm button span{font-size:24px}
+.md-disc-mini{margin-top:10px;font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.md-tabs{display:flex;margin-bottom:14px;max-width:460px}
+.md-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.md-head h2{font-size:22px;margin:0}
+.md-head>div{flex:1;min-width:0}.md-head{flex-wrap:nowrap}
+.md-note{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,#f59e0b 12%,var(--card));border:1px solid color-mix(in srgb,#f59e0b 35%,var(--line));margin-bottom:12px;font-size:14px}
+.md-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.md-box{margin:0}
+.md-box h3{margin:0 0 10px;font-size:16px}
+.md-wide{grid-column:1/-1}
+.md-chips{display:flex;flex-wrap:wrap;gap:7px}
+.md-chip{border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:7px 13px;font-size:13.5px;cursor:pointer;color:var(--text);font-weight:500}
+.md-chip.on{background:color-mix(in srgb,#22c55e 16%,var(--card));border-color:#22c55e;color:#15803d;font-weight:650}
+.md-chip.add{color:var(--muted);padding:7px 11px}
+.md-mins{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.md-min{display:flex;align-items:center;gap:8px;font-size:14px}
+.md-min span{flex:1;font-weight:600}
+.md-min input{width:72px;padding:6px 8px;text-align:center}
+.md-min button{border:0;background:transparent;color:var(--muted);cursor:pointer}
+.md-grat{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.md-grat span{color:var(--muted);font-weight:700;width:16px}
+.md-grat input{flex:1}
+.md-jh{display:flex;align-items:center;gap:10px;margin-bottom:8px;position:relative}
+.md-jh h3{margin:0}
+.md-mic{position:static!important;margin-left:auto}
+.md-mic.rec{background:linear-gradient(135deg,#ef4444,#ec4899);animation:vzPulse 1.4s infinite}
+#mdJ{width:100%;font-size:15.5px;line-height:1.5}
+.md-sug{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#3b82f6 9%,var(--card));border:1px dashed color-mix(in srgb,#3b82f6 45%,var(--line));font-size:14px;line-height:1.45}
+.md-sug-b{display:flex;gap:6px;flex:none}
+.md-vh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.md-vh h2{font-family:var(--serif);font-weight:500;margin:0;font-size:24px}
+.md-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.md-stats.wk{grid-template-columns:repeat(5,minmax(0,1fr))}
+.md-st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.md-st b{display:block;font-size:22px;letter-spacing:-.02em}
+.md-st b.neg{color:#dc2626}
+.md-st small{color:var(--muted);font-size:12px}
+.md-h3{margin:0 0 12px;font-size:16px}
+.md-chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding:6px 0}
+.md-bar{flex:1;height:100%;display:flex;align-items:flex-end}
+.md-bar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--line2)}
+.md-chart-l{display:flex;justify-content:space-between;margin-top:6px}
+.md-disc .md-d{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}
+.md-disc .md-d:first-of-type{border-top:0}
+.md-d>span{font-size:20px;line-height:1.2}
+.md-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.md-mvr{display:grid;grid-template-columns:90px 1fr 64px;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}
+.md-mvr div{background:var(--line);border-radius:99px;height:10px;overflow:hidden}
+.md-mvr i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:99px}
+.md-mvr b{text-align:right;font-weight:600}
+.md-top{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.md-top:first-of-type{border-top:0}
+.md-goal{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.md-goal input{flex:1}
+.md-goal .check{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line2);background:var(--card);color:transparent;cursor:pointer;flex:none}
+.md-goal.done .check{background:#22c55e;border-color:#22c55e;color:#fff}
+.md-goal.done input{text-decoration:line-through;color:var(--muted)}
+#mdMonth{width:100%;font-size:15px;line-height:1.5}
+.md-past{border-top:1px solid var(--line);padding:10px 0}
+.md-past summary{cursor:pointer;font-weight:600}
+.md-past div{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text)}
+@media (max-width:900px){.md-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.md-three{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){
+  .md-grid{grid-template-columns:minmax(0,1fr)}
+  .md-stats,.md-stats.wk{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .md-moods button small{font-size:10px}
+  .md-sug{flex-direction:column;align-items:stretch}.md-sug-b .btn{flex:1;min-height:40px}
+  .md-tabs{max-width:none}
+  .md-head h2{font-size:19px}
+  .md-card-top .btn{white-space:nowrap}
+}
 </style>
 </head>
 <body>

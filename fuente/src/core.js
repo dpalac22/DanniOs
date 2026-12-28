@@ -443,6 +443,7 @@ function resizeImage(file,max=320){return new Promise((res,rej)=>{const img=new 
 /* ---------- navegación ---------- */
 const SECTIONS={
   inicio:{t:'Inicio',icon:'home',g:''},
+  midia:{t:'Mi día',icon:'sun',g:'',sub:'Cómo estás, qué hiciste y lo que tus días dicen de ti'},
   voz:{t:'Notas de voz',icon:'mic',g:'',sub:'Dicta y DanniOS lo guarda donde va'},
   pendientes:{t:'Pendientes',icon:'check',g:'personal',sub:'Tus tareas y actividades del día'},
   calendario:{t:'Calendario',icon:'calendar',g:'personal',sub:'Todo lo tuyo en un solo lugar'},
@@ -475,7 +476,7 @@ function renderSide(){
   const group=p=>`<div class="navlbl pflbl" style="--pc:${p.color}">${p.emoji} ${esc(p.name)}</div>${pfSections(p.id).map(k=>item(k,p.id)).join('')}`;
   $('#side').innerHTML=`<div class="brand"><div class="logo">D</div><div><b>DanniOS</b><span class="small muted">Tu sistema personal <span id="syncDot" class="syncdot"></span></span></div></div>
     ${pfSwitchHTML()}
-    ${item('inicio')}${item('voz')}${item('pendientes')}${item('calendario')}${item('semana')}
+    ${item('inicio')}${item('midia')}${item('voz')}${item('pendientes')}${item('calendario')}${item('semana')}
     ${c==='all'?PROFILES().map(group).join(''):group(pfOf(c))}
     <div class="side-foot">${item('ajustes')}<button class="side-me" id="sideMe"><span class="av"><span>${state.profile.photo?`<img src="${state.profile.photo}" alt="">`:esc(initials(state.profile.name))}</span></span><span><b>${esc(state.profile.name)}</b><small>${esc(state.profile.role||'')}</small></span></button></div>`;
   $('#sideMe').onclick=()=>{editProfile();closeSide()};

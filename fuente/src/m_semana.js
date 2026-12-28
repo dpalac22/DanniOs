@@ -214,6 +214,7 @@ function reviewDetail(r){
       ${tile('finanzas','var(--t2)','star','Ahorro del mes',m.fin.savePct!=null?m.fin.savePct+'%':'—',m.fin.overBudget.length?`Excedido: ${m.fin.overBudget.slice(0,2).join(', ')}`:'Presupuestos en orden')}
     </div>
     ${reviewByPf(r)}
+    ${typeof midiaWeekHTML==='function'?midiaWeekHTML(r.start,r.end):''}
     <div class="subhead">📝 Mi reflexión</div>
     <div class="small muted" style="margin-bottom:8px">¿Cómo te sentiste esta semana?</div>
     <div class="moods">${MOODS.map((x,i)=>`<button data-mood="${i}" class="${r.mood===i?'on':''}" title="${x[1]}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join('')}</div>
