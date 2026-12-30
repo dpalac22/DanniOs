@@ -226,12 +226,13 @@ function cmFicha(B){
   const c=cmClient(ui.cmClient),ft=ui.cmFt||'contenido',mk=cmMonth(),P=cmPostsOf(c.id,mk).sort((a,b)=>((a.date||'9')+(a.time||'')).localeCompare((b.date||'9')+(b.time||''))),tot=cmPlanTotal(c),done=P.filter(cmDone).length;
   const cnt=k=>P.filter(p=>k==='reels'?/reel|tiktok/i.test(p.format||''):k==='stories'?/historia/i.test(p.format||''):!/reel|tiktok|historia/i.test(p.format||'')).length;
   B.innerHTML=`<div class="cm-fh" style="--cc:${c.color}"><button class="btn icon sm" id="cmBack">‹</button><span class="cm-av lg">${esc(c.name.charAt(0).toUpperCase())}</span>
-      <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''} ${cmPrioTag(c,'id="cmPrT" role="button"')}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div>${c.web?`<a class="cm-web" href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">🌐 ${esc(c.web.replace(/^https?:\/\/(www\.)?/,''))}</a>`:''}</div>
+      <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''} ${cmPrioTag(c,'id="cmPrT" role="button"')}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div>${c.web?`<a class="cm-web" href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">🌐 ${esc(c.web.replace(/^https?:\/\/(www\.)?/,''))}</a>`:`<button class="cm-web add" data-addweb type="button">🌐 ＋ Agregar página web</button>`}</div>
       <button class="btn sm" id="cmEd">${ic('edit')} Editar</button></div>
     ${c.desc?`<div class="cm-about" style="--cc:${c.color}">${esc(c.desc).replace(/\n/g,'<br>')}</div>`:`<button class="cm-about empty" id="cmAddDs">＋ Agrega una descripción de la marca para saber de qué se trata</button>`}
     <div class="seg cm-ft">${[['contenido','📅 Contenido'],['marca','🎨 Su marca'],['datos','📇 Datos'],['notas','📝 Notas']].map(([k,l])=>`<button data-ft="${k}" class="${ft===k?'on':''}">${l}</button>`).join('')}</div>
     <div id="cmFB"></div>`;
   $('#cmBack').onclick=()=>{ui.cmClient=null;RENDER.clientes()};
+  $$('[data-addweb]',B).forEach(b=>b.onclick=()=>{const v=prompt('Página web de '+c.name+':',c.web||'');if(v===null)return;c.web=v.trim().replace(/\/+$/,'');c.upd=Date.now();save();toast(c.web?'🌐 Página web guardada':'Página web quitada');cmFicha(B)});
   if($('#cmAddDs'))$('#cmAddDs').onclick=()=>cmEditClient(c.id,'desc');
   $('#cmPrT').onclick=()=>cmPrioPick(c.id,()=>cmFicha(B));$('#cmEd').onclick=()=>cmEditClient(c.id);
   $$('[data-ft]',B).forEach(b=>b.onclick=()=>{ui.cmFt=b.dataset.ft;cmFicha(B)});
@@ -254,7 +255,7 @@ function cmFicha(B){
     $$('[data-cp]',F_).forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast('📋 Color copiado')}catch(_){prompt('Copia el color:',b.dataset.cp)}});
   }else if(ft==='datos'){
     const row=(l,v)=>v?`<div class="cm-kv"><span>${l}</span><div>${v}</div></div>`:'';
-    F_.innerHTML=`<div class="panel">${row('🌐 Página web',c.web?`<a href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//,''))}</a>`:'')}${row('👤 Contacto',esc(c.contact||''))}${row('📱 WhatsApp',c.phone?`<a href="https://wa.me/${(n=>n.length===10?'57'+n:n)(String(c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>`:'')}${row('✉️ Correo',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
+    F_.innerHTML=`<div class="panel"><div class="cm-kv"><span>🌐 Página web</span><div>${c.web?`<a href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//,''))}</a> <button class="link" data-addweb>Cambiar</button>`:'<button class="link" data-addweb>＋ Agregar página web</button>'}</div></div>${row('👤 Contacto',esc(c.contact||''))}${row('📱 WhatsApp',c.phone?`<a href="https://wa.me/${(n=>n.length===10?'57'+n:n)(String(c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>`:'')}${row('✉️ Correo',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
       ${row('📦 Plan mensual',[pl.posts&&`${pl.posts} posts`,pl.reels&&`${pl.reels} reels`,pl.tiktoks&&`${pl.tiktoks} TikToks`,pl.stories&&`${pl.stories} historias`].filter(Boolean).join(' · '))}${row('📆 Desde',c.start?fmtLong(c.start):'')}${row('🎨 Diseña',esc(c.designer||''))}
       ${row('🔐 Accesos',esc(c.access||''))}<p class="small muted" style="margin:10px 0 0">Por seguridad, DanniOS no guarda contraseñas: anota solo <b>dónde</b> están (por ejemplo, "en mi gestor de contraseñas" o "Meta Business Suite").</p>
       <button class="btn sm" id="cmEd3" style="margin-top:10px">${ic('edit')} Editar datos</button></div>`;
@@ -296,10 +297,10 @@ function cmEditClient(id,focus){
   openModal(isNew?'Nuevo cliente':c.name,`
     <div class="grid2"><label class="field">Nombre del cliente<input type="text" id="kN" value="${esc(c.name)}"></label><label class="field">Color<input type="color" id="kCo" value="${c.color}" style="width:100%"></label></div>
     <label class="field">¿De qué se trata la marca?<textarea id="kDs" rows="3" placeholder="Ej: Cafetería de especialidad en Laureles. Venden café de origen, postres caseros y brunch. Su público: jóvenes profesionales que trabajan desde cafés.">${esc(c.desc||'')}</textarea></label>
+    <label class="field">🌐 Página web<input type="text" inputmode="url" id="kW" value="${esc(c.web||'')}" placeholder="Ej: www.cafearoma.com"></label>
     <div class="field">Prioridad<div class="cm-prsel">${CM_PRIO.map(([k,e,l,d])=>`<label class="cm-pro p-${k}"><input type="radio" name="kPr" value="${k}" ${cmPrio(c)[0]===k?'checked':''}><span>${e}</span><div><b>${l}</b><small>${d}</small></div></label>`).join('')}</div></div>
     <div class="subhead" style="margin-top:4px">Redes que manejas</div>
     <div class="grid3">${CM_NETS.map(([k,l])=>`<label class="field">${l}<input type="text" id="kn_${k}" value="${esc(n[k]||'')}" placeholder="@usuario"></label>`).join('')}</div>
-    <label class="field">🌐 Página web<input type="text" inputmode="url" id="kW" value="${esc(c.web||'')}" placeholder="Ej: www.cafearoma.com"></label>
     <div class="subhead">Plan del mes</div>
     <div class="grid3 cm-pl">${[['posts','Posts y carruseles'],['reels','Reels'],['tiktoks','TikToks'],['stories','Historias']].map(([k,l])=>`<label class="field">${l}<input type="number" min="0" inputmode="numeric" id="kp_${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>
     <div class="subhead">Contacto</div>
