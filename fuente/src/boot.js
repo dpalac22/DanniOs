@@ -44,4 +44,19 @@ function startApp(){
 load();
 if(isUnlocked())startApp();else showLock();
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DANNIOS_BUILD='__DANNIOS_BUILD__';
+let swReg=null,updPending=false;
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>swReg=r).catch(()=>{});
+function updBanner(){if($('#updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='upd-bar';
+  d.innerHTML='<span>✨ Hay una versión nueva de DanniOS</span><button class="btn sm primary" id="updGo">Actualizar</button>';document.body.appendChild(d);$('#updGo').onclick=()=>location.reload()}
+async function checkUpdate(auto){
+  if(!DANNIOS_BUILD||DANNIOS_BUILD.startsWith('__')||!window.isSecureContext||location.protocol==='file:'||!navigator.onLine)return;
+  try{if(swReg)swReg.update().catch(()=>{});
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
+    if(v&&v!==DANNIOS_BUILD){updPending=true;
+      const busy=$('#modal')&&$('#modal').classList.contains('open')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+      let tried='';try{tried=sessionStorage.getItem('dannios_upd')||''}catch(_){}
+      if(auto&&!busy&&tried!==v){try{sessionStorage.setItem('dannios_upd',v)}catch(_){}save&&save();location.reload()}else updBanner()}}catch(_){}}
+setTimeout(()=>checkUpdate(true),2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
+setInterval(()=>checkUpdate(false),5*60*1000);

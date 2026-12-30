@@ -1361,6 +1361,8 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .cm-rans{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#3b82f6 8%,var(--card));font-size:13.5px}
 .cm-rb{margin-top:6px;font-size:13px;color:var(--muted)}
 @media (max-width:700px){.cm-rsum .btn{margin-left:0;width:100%}}
+
+.upd-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:9999;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.15);border-radius:16px;padding:10px 12px 10px 16px;font-size:14px;font-weight:600;max-width:calc(100vw - 24px)}
 </style>
 </head>
 <body>
@@ -7714,7 +7716,22 @@ function startApp(){
 load();
 if(isUnlocked())startApp();else showLock();
 window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const DANNIOS_BUILD='f7bf2cfc242b';
+let swReg=null,updPending=false;
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>swReg=r).catch(()=>{});
+function updBanner(){if($('#updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='upd-bar';
+  d.innerHTML='<span>✨ Hay una versión nueva de DanniOS</span><button class="btn sm primary" id="updGo">Actualizar</button>';document.body.appendChild(d);$('#updGo').onclick=()=>location.reload()}
+async function checkUpdate(auto){
+  if(!DANNIOS_BUILD||DANNIOS_BUILD.startsWith('__')||!window.isSecureContext||location.protocol==='file:'||!navigator.onLine)return;
+  try{if(swReg)swReg.update().catch(()=>{});
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).v;
+    if(v&&v!==DANNIOS_BUILD){updPending=true;
+      const busy=$('#modal')&&$('#modal').classList.contains('open')||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
+      let tried='';try{tried=sessionStorage.getItem('dannios_upd')||''}catch(_){}
+      if(auto&&!busy&&tried!==v){try{sessionStorage.setItem('dannios_upd',v)}catch(_){}save&&save();location.reload()}else updBanner()}}catch(_){}}
+setTimeout(()=>checkUpdate(true),2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
+setInterval(()=>checkUpdate(false),5*60*1000);
 </script>
 <!-- Lector de facturas incluido: Tesseract.js 5 (Apache 2.0) y modelo de español tessdata (Apache 2.0) -->
 <!-- Lector de Excel incluido: SheetJS Community Edition 0.18.5 (licencia Apache 2.0) -->
