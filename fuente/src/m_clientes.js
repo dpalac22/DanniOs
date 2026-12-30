@@ -1,0 +1,341 @@
+/* =========================================================
+   CLIENTES GO-TO: community management de las redes de cada cliente
+   ========================================================= */
+const CM_ST=[['Idea','#94a3b8'],['En diseño','#a78bfa'],['Para aprobar','#f59e0b'],['Ajustes','#ef4444'],['Aprobado','#3b82f6'],['Programado','#0ea5e9'],['Publicado','#22c55e']];
+const CM_NETS=[['ig','Instagram','IG'],['fb','Facebook','FB'],['tt','TikTok','TT']];
+const CM_FMT=['Post','Carrusel','Reel','Historia','Video TikTok','Live'];
+const CM_COLORS=['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6','#f97316','#6366f1','#84cc16','#06b6d4','#d946ef','#eab308','#22c55e','#0ea5e9'];
+const CM=()=>{const s=state.cm=state.cm||{};if(!Array.isArray(s.clients))s.clients=[];if(!Array.isArray(s.posts))s.posts=[];if(!Array.isArray(s.team))s.team=['Diseñador(a)','Yo'];return s};
+const cmClient=id=>CM().clients.find(c=>c.id===id)||{id,name:'Cliente',color:'#94a3b8',plan:{},nets:{}};
+const cmStColor=s=>(CM_ST.find(x=>x[0]===s)||CM_ST[0])[1];
+const cmDone=p=>p.status==='Programado'||p.status==='Publicado';
+const cmLate=p=>!cmDone(p)&&p.date&&p.date<today();
+const cmNetsTxt=p=>(p.nets||[]).map(n=>(CM_NETS.find(x=>x[0]===n)||[])[2]).filter(Boolean).join(' · ');
+const cmPlanTotal=c=>['posts','reels','stories','tiktoks'].reduce((a,k)=>a+(+((c.plan||{})[k])||0),0);
+const cmMonth=()=>ui.cmMonth||today().slice(0,7);
+const cmPostsOf=(cid,mk)=>CM().posts.filter(p=>p.client===cid&&(!mk||(p.date||'').startsWith(mk)));
+function cmNetChips(sel,attr){return CM_NETS.map(([k,l])=>`<button type="button" class="md-chip ${sel.includes(k)?'on':''}" ${attr}="${k}">${l}</button>`).join('')}
+
+RENDER.clientes=function(){
+  const el=$('#sec-clientes');if(!el)return;CM();
+  if(ui.cmClient&&!CM().clients.find(c=>c.id===ui.cmClient))ui.cmClient=null;
+  const tab=ui.cmClient?'ficha':(ui.cmTab||'tablero'),apr=CM().posts.filter(p=>p.status==='Para aprobar').length;
+  el.innerHTML=`<div class="cm-top">
+      <div class="seg">${[['tablero','📋 Clientes'],['cal','📅 Calendario'],['apr',`✅ <span class="cm-long">Aprobaciones</span><span class="cm-short">Aprobar</span>${apr?` <b class="cm-n">${apr}</b>`:''}`]].map(([k,l])=>`<button data-cmt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+      <div class="cm-actions"><button class="btn sm" id="cmXl">${ic('download')} Excel</button><button class="btn sm" id="cmNewP">＋ Publicación</button><button class="btn sm primary" id="cmNewC">＋ Cliente</button></div>
+    </div><div id="cmBody"></div>`;
+  $$('[data-cmt]',el).forEach(b=>b.onclick=()=>{ui.cmTab=b.dataset.cmt;ui.cmClient=null;saveUI();RENDER.clientes()});
+  $('#cmNewC').onclick=()=>cmEditClient();
+  $('#cmNewP').onclick=()=>cmEditPost(null,{client:ui.cmClient||''});
+  $('#cmXl').onclick=cmExcelMenu;
+  const B=$('#cmBody',el);({tablero:cmBoard,cal:cmCal,apr:cmApr,ficha:cmFicha})[tab](B);
+};
+
+/* ---------- tablero ---------- */
+function cmBoard(B){
+  const C=CM().clients.filter(c=>c.active!==false),mk=cmMonth(),t=today(),off=CM().clients.filter(c=>c.active===false);
+  if(!CM().clients.length){B.innerHTML=`<div class="panel cm-empty"><div style="font-size:40px">📱</div><h3>Aquí vas a manejar las redes de tus clientes</h3>
+    <p class="muted">Crea cada cliente con su plan del mes y sus redes. Después planeas sus publicaciones, las mandas a aprobar y llevas todo al día.<br>Si ya tienes tus clientes o tu parrilla en Excel, impórtalos.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="cmE1">＋ Crear mi primer cliente</button><button class="btn" id="cmE2">${ic('upload')} Importar desde Excel</button></div></div>`;
+    $('#cmE1').onclick=()=>cmEditClient();$('#cmE2').onclick=cmImportPick;return}
+  const all=CM().posts.filter(p=>(p.date||'').startsWith(mk)),wk=addDays(t,6);
+  B.innerHTML=`<div class="cm-sum">
+      <div class="md-st"><b>${C.length}</b><small>clientes activos</small></div>
+      <div class="md-st"><b>${CM().posts.filter(p=>p.date>=t&&p.date<=wk).length}</b><small>publicaciones esta semana</small></div>
+      <div class="md-st"><b class="${CM().posts.filter(p=>p.status==='Para aprobar').length?'warn':''}">${CM().posts.filter(p=>p.status==='Para aprobar').length}</b><small>esperando aprobación</small></div>
+      <div class="md-st"><b class="${CM().posts.filter(cmLate).length?'neg':''}">${CM().posts.filter(cmLate).length}</b><small>atrasadas</small></div>
+    </div>
+    <div class="cm-mh"><button class="btn icon sm" data-mm="-1">‹</button><b>${cap(parseISO(mk+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}))}</b><button class="btn icon sm" data-mm="1">›</button><span class="small muted">· avance del mes de cada cliente</span></div>
+    <div class="cm-grid">${C.map(c=>{const P=cmPostsOf(c.id,mk),done=P.filter(cmDone).length,tot=cmPlanTotal(c)||P.length,late=P.filter(cmLate).length,ap=CM().posts.filter(p=>p.client===c.id&&p.status==='Para aprobar').length,
+      nx=CM().posts.filter(p=>p.client===c.id&&p.date>=t&&p.status!=='Publicado').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0],pct=tot?Math.min(100,Math.round(done/tot*100)):0;
+      return `<button class="cm-card" data-cl="${c.id}" style="--cc:${c.color}">
+        <div class="cm-ch"><span class="cm-av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(c.name)}</b><small>${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,,s])=>s).join(' · ')||'Sin redes'}</small></div></div>
+        <div class="cm-prog"><div><i style="width:${pct}%"></i></div><span>${done}/${tot||0}</span></div>
+        <div class="cm-tags">${ap?`<span class="cm-tag amb">⏳ ${ap} por aprobar</span>`:''}${late?`<span class="cm-tag red">⚠️ ${late} atrasada${late>1?'s':''}</span>`:''}${!ap&&!late?'<span class="cm-tag ok">Al día ✓</span>':''}</div>
+        <div class="cm-next small">${nx?`Próxima: <b>${fmtDayShort(nx.date)}${nx.time?' · '+fmtTime(nx.time):''}</b> · ${esc(nx.format||'')}${nx.status!=='Programado'?` <i style="color:${cmStColor(nx.status)}">(${esc(nx.status)})</i>`:''}`:'<span class="muted">Sin publicaciones próximas</span>'}</div>
+      </button>`}).join('')}</div>
+    ${off.length?`<details class="cm-off"><summary>${off.length} cliente${off.length>1?'s':''} en pausa</summary>${off.map(c=>`<button class="link" data-cl="${c.id}">${esc(c.name)}</button>`).join(' · ')}</details>`:''}`;
+  $$('[data-cl]',B).forEach(b=>b.onclick=()=>{ui.cmClient=b.dataset.cl;ui.cmFt='contenido';RENDER.clientes()});
+  $$('[data-mm]',B).forEach(b=>b.onclick=()=>{const d=parseISO(mk+'-01');d.setMonth(d.getMonth()+ +b.dataset.mm);ui.cmMonth=iso(d).slice(0,7);cmBoard(B)});
+}
+
+/* ---------- fila de publicación ---------- */
+function cmRow(p,showClient=true){const c=cmClient(p.client);
+  return `<div class="cm-row ${cmLate(p)?'late':''}" style="--cc:${c.color}">
+    ${showClient?`<span class="cm-cl">${esc(c.name)}</span>`:''}
+    <div class="cm-rm" data-pe="${p.id}"><b>${esc(p.title||p.format||'Publicación')}</b><small>${p.date?fmtDayShort(p.date):'Sin fecha'}${p.time?' · '+fmtTime(p.time):''} · ${esc(p.format||'')}${cmNetsTxt(p)?' · '+cmNetsTxt(p):''}${p.who?' · '+esc(p.who):''}</small>
+      ${p.status==='Ajustes'&&p.feedback?`<small class="cm-fb">💬 ${esc(p.feedback)}</small>`:''}</div>
+    ${p.link?`<a class="btn icon sm" href="${esc(p.link)}" target="_blank" rel="noopener" title="Abrir diseño">🎨</a>`:''}
+    <button class="cm-st" data-pst="${p.id}" style="--sc:${cmStColor(p.status)}" title="Toca para pasar al siguiente estado">${esc(p.status)}</button>
+  </div>`}
+function cmBindRows(B,re){
+  $$('[data-pe]',B).forEach(b=>b.onclick=()=>cmEditPost(b.dataset.pe));
+  $$('[data-pst]',B).forEach(b=>b.onclick=e=>{e.stopPropagation();const p=CM().posts.find(x=>x.id===b.dataset.pst);if(!p)return;
+    const i=CM_ST.findIndex(s=>s[0]===p.status);cmSetStatus(p,CM_ST[(i+1)%CM_ST.length][0]);save();re()});
+}
+function cmSetStatus(p,s){p.status=s;p.upd=Date.now();if(s==='Para aprobar')p.sentAt=p.sentAt||today();if(s==='Aprobado')p.okAt=today();if(s==='Publicado')p.pubAt=today();}
+
+/* ---------- calendario (semana) ---------- */
+function cmCal(B){
+  const t=today(),base=ui.cmWeek||addDays(t,-((parseISO(t).getDay()+6)%7)),days=[...Array(7)].map((_,i)=>addDays(base,i)),f=ui.cmFilter||'';
+  const C=CM().clients.filter(c=>c.active!==false),P=CM().posts.filter(p=>p.date>=days[0]&&p.date<=days[6]&&(!f||p.client===f));
+  B.innerHTML=`<div class="cm-mh"><button class="btn icon sm" data-wk="-7">‹</button><b>Semana del ${fmtShort(days[0])} al ${fmtShort(days[6])}</b><button class="btn icon sm" data-wk="7">›</button>${base!==addDays(t,-((parseISO(t).getDay()+6)%7))?'<button class="btn sm" data-wk="0">Esta semana</button>':''}</div>
+    <div class="pd-chips cm-fl"><button class="chip ${!f?'on':''}" data-cf="">Todos</button>${C.map(c=>`<button class="chip ${f===c.id?'on':''}" data-cf="${c.id}" style="--cc:${c.color}"><i class="dot" style="--c:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>
+    <div class="cm-week">${days.map(d=>{const L=P.filter(p=>p.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+      return `<div class="cm-day ${d===t?'today':''}"><div class="cm-dh"><b>${cap(fmtWeekday(d))}</b> ${parseISO(d).getDate()}<button class="cm-add" data-nd="${d}" title="Agregar">＋</button></div>
+        ${L.map(p=>{const c=cmClient(p.client);return `<button class="cm-ev ${cmLate(p)?'late':''}" data-pe="${p.id}" style="--cc:${c.color}"><b>${esc(c.name)}</b><span>${p.time?fmtTime(p.time)+' · ':''}${esc(p.format||'')}${cmNetsTxt(p)?' · '+cmNetsTxt(p):''}</span><i style="--sc:${cmStColor(p.status)}">${esc(p.status)}</i></button>`}).join('')||'<div class="cm-none">—</div>'}</div>`}).join('')}</div>`;
+  $$('[data-wk]',B).forEach(b=>b.onclick=()=>{const v=+b.dataset.wk;ui.cmWeek=v?addDays(base,v):null;cmCal(B)});
+  $$('[data-cf]',B).forEach(b=>b.onclick=()=>{ui.cmFilter=b.dataset.cf;cmCal(B)});
+  $$('[data-nd]',B).forEach(b=>b.onclick=()=>cmEditPost(null,{date:b.dataset.nd,client:f}));
+  $$('[data-pe]',B).forEach(b=>b.onclick=()=>cmEditPost(b.dataset.pe));
+}
+
+/* ---------- aprobaciones ---------- */
+function cmApprovalText(c,L){
+  return `Hola${c.contact?' '+c.contact.split(' ')[0]:''} 👋 Te comparto las publicaciones para aprobar:\n\n`+L.map((p,i)=>`${i+1}. ${p.date?cap(fmtDayShort(p.date)):'Sin fecha'}${p.time?' · '+fmtTime(p.time):''} · ${p.format||''}${cmNetsTxt(p)?' ('+cmNetsTxt(p)+')':''}${p.title?'\n   '+p.title:''}${p.copy?'\n   Copy: '+p.copy:''}${p.hashtags?'\n   '+p.hashtags:''}${p.link?'\n   Diseño: '+p.link:''}`).join('\n\n')+`\n\n¿Me confirmas si las aprobamos o si quieres algún ajuste? 🙌`;
+}
+function cmApr(B){
+  const P=CM().posts.filter(p=>p.status==='Para aprobar'),A=CM().posts.filter(p=>p.status==='Ajustes'),by={};P.forEach(p=>(by[p.client]=by[p.client]||[]).push(p));
+  B.innerHTML=`${!P.length&&!A.length?'<div class="panel cm-empty"><div style="font-size:36px">🎉</div><h3>No hay nada esperando aprobación</h3><p class="muted">Cuando pases una publicación a "Para aprobar", aparece aquí agrupada por cliente, lista para enviar por WhatsApp o correo.</p></div>':''}
+    ${Object.entries(by).map(([cid,L])=>{const c=cmClient(cid),days=Math.max(...L.map(p=>p.sentAt?daysBetween(p.sentAt,today()):0));L.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      return `<div class="panel cm-ap" style="--cc:${c.color}"><div class="cm-aph"><span class="cm-av">${esc(c.name.charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><small class="muted">${L.length} para aprobar${days>=2?` · <span style="color:#dc2626">enviadas hace ${days} días</span>`:''}</small></div></div>
+        <div class="cm-apb"><button class="btn sm" data-wa="${cid}">💬 Copiar para WhatsApp</button>${c.email?`<button class="btn sm" data-ml="${cid}">✉️ Enviar por correo</button>`:''}${c.phone?`<a class="btn sm" target="_blank" rel="noopener" data-wl="${cid}" href="#">Abrir WhatsApp</a>`:''}</div>
+        ${L.map(p=>`<div class="cm-apr">${cmRow(p,false)}<div class="cm-apk"><button class="btn sm primary" data-ok="${p.id}">✓ Aprobó</button><button class="btn sm" data-chg="${p.id}">✎ Pidió cambios</button></div></div>`).join('')}</div>`}).join('')}
+    ${A.length?`<div class="panel"><h3 class="md-h3">✎ En ajustes (${A.length})</h3>${A.map(p=>cmRow(p)).join('')}</div>`:''}`;
+  const L=cid=>P.filter(p=>p.client===cid);
+  $$('[data-wa]',B).forEach(b=>b.onclick=async()=>{const c=cmClient(b.dataset.wa);try{await navigator.clipboard.writeText(cmApprovalText(c,L(c.id)));toast('📋 Copiado. Pégalo en el chat de WhatsApp del cliente')}catch(_){prompt('Copia este mensaje:',cmApprovalText(c,L(c.id)))}});
+  $$('[data-ml]',B).forEach(b=>b.onclick=()=>{const c=cmClient(b.dataset.ml);location.href=`mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Publicaciones para aprobar · '+c.name)}&body=${encodeURIComponent(cmApprovalText(c,L(c.id)))}`});
+  $$('[data-wl]',B).forEach(a=>{const c=cmClient(a.dataset.wl),n=String(c.phone).replace(/\D/g,'');a.href=`https://wa.me/${n.length===10?'57'+n:n}?text=${encodeURIComponent(cmApprovalText(c,L(c.id)))}`});
+  $$('[data-ok]',B).forEach(b=>b.onclick=()=>{const p=CM().posts.find(x=>x.id===b.dataset.ok);cmSetStatus(p,'Aprobado');p.feedback='';save();toast('✅ Aprobada');cmApr(B)});
+  $$('[data-chg]',B).forEach(b=>b.onclick=()=>{const p=CM().posts.find(x=>x.id===b.dataset.chg),v=prompt('¿Qué cambios pidió el cliente?',p.feedback||'');if(v===null)return;cmSetStatus(p,'Ajustes');p.feedback=v.trim();save();cmApr(B)});
+  cmBindRows(B,()=>cmApr(B));
+}
+
+/* ---------- ficha del cliente ---------- */
+function cmFicha(B){
+  const c=cmClient(ui.cmClient),ft=ui.cmFt||'contenido',mk=cmMonth(),P=cmPostsOf(c.id,mk).sort((a,b)=>((a.date||'9')+(a.time||'')).localeCompare((b.date||'9')+(b.time||''))),tot=cmPlanTotal(c),done=P.filter(cmDone).length;
+  const cnt=k=>P.filter(p=>k==='reels'?/reel|tiktok/i.test(p.format||''):k==='stories'?/historia/i.test(p.format||''):!/reel|tiktok|historia/i.test(p.format||'')).length;
+  B.innerHTML=`<div class="cm-fh" style="--cc:${c.color}"><button class="btn icon sm" id="cmBack">‹</button><span class="cm-av lg">${esc(c.name.charAt(0).toUpperCase())}</span>
+      <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div></div>
+      <button class="btn sm" id="cmEd">${ic('edit')} Editar</button></div>
+    <div class="seg cm-ft">${[['contenido','📅 Contenido'],['marca','🎨 Su marca'],['datos','📇 Datos'],['notas','📝 Notas']].map(([k,l])=>`<button data-ft="${k}" class="${ft===k?'on':''}">${l}</button>`).join('')}</div>
+    <div id="cmFB"></div>`;
+  $('#cmBack').onclick=()=>{ui.cmClient=null;RENDER.clientes()};$('#cmEd').onclick=()=>cmEditClient(c.id);
+  $$('[data-ft]',B).forEach(b=>b.onclick=()=>{ui.cmFt=b.dataset.ft;cmFicha(B)});
+  const F_=$('#cmFB',B),pl=c.plan||{},br=c.brand||{};
+  if(ft==='contenido'){
+    F_.innerHTML=`<div class="cm-mh"><button class="btn icon sm" data-mm="-1">‹</button><b>${cap(parseISO(mk+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}))}</b><button class="btn icon sm" data-mm="1">›</button></div>
+      <div class="cm-plan">${[['posts','Posts y carruseles'],['reels','Reels y TikToks'],['stories','Historias']].map(([k,l])=>{const goal=k==='reels'?(+pl.reels||0)+(+pl.tiktoks||0):+pl[k]||0,n=cnt(k);return goal||n?`<div class="md-st"><b>${n}${goal?'/'+goal:''}</b><small>${l}</small></div>`:''}).join('')}<div class="md-st"><b>${done}/${tot||P.length}</b><small>listas (programadas o publicadas)</small></div></div>
+      <div class="panel">${P.length?P.map(p=>cmRow(p,false)).join(''):`<div class="small muted">No hay publicaciones planeadas en este mes.</div>`}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm primary" id="cmAddP">＋ Publicación</button>${tot?`<button class="btn sm" id="cmPlanM">✨ Armar la parrilla del mes según su plan</button>`:''}</div></div>`;
+    $$('[data-mm]',F_).forEach(b=>b.onclick=()=>{const d=parseISO(mk+'-01');d.setMonth(d.getMonth()+ +b.dataset.mm);ui.cmMonth=iso(d).slice(0,7);cmFicha(B)});
+    $('#cmAddP').onclick=()=>cmEditPost(null,{client:c.id});
+    if($('#cmPlanM'))$('#cmPlanM').onclick=()=>cmAutoPlan(c,mk,()=>cmFicha(B));
+    cmBindRows(F_,()=>cmFicha(B));
+  }else if(ft==='marca'){
+    const row=(l,v,ph)=>`<div class="cm-kv"><span>${l}</span><div>${v?esc(v).replace(/\n/g,'<br>'):`<i class="muted">${ph}</i>`}</div></div>`;
+    F_.innerHTML=`<div class="panel">${row('🗣️ Tono de voz',br.tone,'Ej: cercano, alegre, sin tecnicismos')}${row('🎨 Colores y tipografías',br.colors,'Ej: #F4A3B5, Recoleta')}${row('#️⃣ Hashtags',br.hashtags,'Los que usa siempre')}${row('🚫 Evitar',br.avoid,'Palabras, temas o estilos que no quiere')}${row('🧱 Pilares de contenido',(br.pillars||[]).join(' · '),'Ej: Educativo · Producto · Testimonios')}
+      <div class="cm-kv"><span>🔗 Enlaces</span><div>${(br.links||'').split(/\n+/).filter(Boolean).map(u=>`<a href="${esc(u.trim())}" target="_blank" rel="noopener">${esc(u.trim().replace(/^https?:\/\//,'').slice(0,60))}</a>`).join('<br>')||'<i class="muted">Drive, Canva, manual de marca…</i>'}</div></div>
+      <button class="btn sm" id="cmEd2" style="margin-top:10px">${ic('edit')} Editar su marca</button></div>`;
+    $('#cmEd2').onclick=()=>cmEditClient(c.id,'marca');
+  }else if(ft==='datos'){
+    const row=(l,v)=>v?`<div class="cm-kv"><span>${l}</span><div>${v}</div></div>`:'';
+    F_.innerHTML=`<div class="panel">${row('👤 Contacto',esc(c.contact||''))}${row('📱 WhatsApp',c.phone?`<a href="https://wa.me/${(n=>n.length===10?'57'+n:n)(String(c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>`:'')}${row('✉️ Correo',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
+      ${row('📦 Plan mensual',[pl.posts&&`${pl.posts} posts`,pl.reels&&`${pl.reels} reels`,pl.tiktoks&&`${pl.tiktoks} TikToks`,pl.stories&&`${pl.stories} historias`].filter(Boolean).join(' · '))}${row('📆 Desde',c.start?fmtLong(c.start):'')}${row('🎨 Diseña',esc(c.designer||''))}
+      ${row('🔐 Accesos',esc(c.access||''))}<p class="small muted" style="margin:10px 0 0">Por seguridad, DanniOS no guarda contraseñas: anota solo <b>dónde</b> están (por ejemplo, "en mi gestor de contraseñas" o "Meta Business Suite").</p>
+      <button class="btn sm" id="cmEd3" style="margin-top:10px">${ic('edit')} Editar datos</button></div>`;
+    $('#cmEd3').onclick=()=>cmEditClient(c.id);
+  }else{
+    const N=(c.notes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+    F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><button class="btn sm primary" id="cmNA">Guardar nota</button></div>
+      ${N.map(n=>`<div class="cm-note"><small>${fmtLong(n.date)}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div><button class="link" data-nd="${n.id}">Borrar</button></div>`).join('')||'<div class="small muted" style="margin-top:10px">Aún no hay notas.</div>'}</div>`;
+    $('#cmNA').onclick=()=>{const t=val('cmNT');if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),date:val('cmND')||today(),text:t});save();cmFicha(B)};
+    $$('[data-nd]',F_).forEach(b=>b.onclick=()=>{if(!confirm('¿Borrar esta nota?'))return;c.notes=c.notes.filter(n=>n.id!==b.dataset.nd);save();cmFicha(B)});
+  }
+}
+function cmAutoPlan(c,mk,re){
+  const pl=c.plan||{},want=[...Array(+pl.posts||0)].map(()=>'Post').concat([...Array(+pl.reels||0)].map(()=>'Reel'),[...Array(+pl.tiktoks||0)].map(()=>'Video TikTok'));
+  const have=cmPostsOf(c.id,mk).filter(p=>!/historia/i.test(p.format||'')).length,need=want.slice(have);
+  if(!need.length)return toast('Este mes ya tiene todas las publicaciones de su plan');
+  const d0=parseISO(mk+'-01'),last=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),days=[];
+  for(let i=1;i<=last;i++){const d=new Date(d0.getFullYear(),d0.getMonth(),i);if(d.getDay()!==0&&iso(d)>=today())days.push(iso(d))}
+  if(!days.length)return toast('Ese mes ya pasó: elige el mes actual o uno futuro');
+  if(!confirm(`Voy a crear ${need.length} publicaciones como "Idea", repartidas en ${cap(d0.toLocaleDateString('es-CO',{month:'long'}))} (de lunes a sábado, desde hoy). Después ajustas fechas y contenido. ¿Sigo?`))return;
+  const nets=CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k])=>k),pil=(c.brand||{}).pillars||[];
+  need.forEach((f,i)=>{const d=days[Math.min(days.length-1,Math.floor((i+0.5)*days.length/need.length))];
+    CM().posts.push({id:uid(),client:c.id,date:d,time:'',nets:f==='Video TikTok'?['tt']:nets.filter(n=>n!=='tt').length?nets.filter(n=>n!=='tt'):nets,format:f,status:'Idea',title:'',pillar:pil.length?pil[i%pil.length]:'',copy:'',hashtags:(c.brand||{}).hashtags||'',link:'',who:c.designer||'',created:Date.now()})});
+  save();toast(`✨ Creé ${need.length} publicaciones para ${c.name}`);re();
+}
+
+/* ---------- formularios ---------- */
+function cmEditClient(id,focus){
+  const isNew=!id,c=isNew?{name:'',color:CM_COLORS[CM().clients.length%CM_COLORS.length],nets:{},plan:{},brand:{},active:true}:cmClient(id),n=c.nets||{},p=c.plan||{},b=c.brand||{};
+  openModal(isNew?'Nuevo cliente':c.name,`
+    <div class="grid2"><label class="field">Nombre del cliente<input type="text" id="kN" value="${esc(c.name)}"></label><label class="field">Color<input type="color" id="kCo" value="${c.color}" style="width:100%"></label></div>
+    <div class="subhead" style="margin-top:4px">Redes que manejas</div>
+    <div class="grid3">${CM_NETS.map(([k,l])=>`<label class="field">${l}<input type="text" id="kn_${k}" value="${esc(n[k]||'')}" placeholder="@usuario"></label>`).join('')}</div>
+    <div class="subhead">Plan del mes</div>
+    <div class="grid3 cm-pl">${[['posts','Posts y carruseles'],['reels','Reels'],['tiktoks','TikToks'],['stories','Historias']].map(([k,l])=>`<label class="field">${l}<input type="number" min="0" inputmode="numeric" id="kp_${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>
+    <div class="subhead">Contacto</div>
+    <div class="grid2"><label class="field">Persona de contacto<input type="text" id="kC" value="${esc(c.contact||'')}"></label><label class="field">WhatsApp<input type="text" inputmode="tel" id="kP" value="${esc(c.phone||'')}"></label>
+      <label class="field">Correo<input type="text" inputmode="email" id="kE" value="${esc(c.email||'')}"></label><label class="field">Cliente desde<input type="date" id="kS" value="${esc(c.start||'')}"></label>
+      <label class="field">Quién diseña<input type="text" id="kD" value="${esc(c.designer||'')}" list="cmTeam" placeholder="Ej: Laura / Yo"></label><label class="field">Dónde están los accesos<input type="text" id="kA" value="${esc(c.access||'')}" placeholder="Ej: gestor de contraseñas"></label></div>
+    <datalist id="cmTeam">${CM().team.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="subhead" id="kBr">Su marca</div>
+    <label class="field">Tono de voz<input type="text" id="kT" value="${esc(b.tone||'')}" placeholder="Ej: cercano, alegre, sin tecnicismos"></label>
+    <div class="grid2"><label class="field">Colores y tipografías<input type="text" id="kCl" value="${esc(b.colors||'')}"></label><label class="field">Pilares de contenido (separados por coma)<input type="text" id="kPi" value="${esc((b.pillars||[]).join(', '))}" placeholder="Educativo, Producto, Testimonios"></label></div>
+    <label class="field">Hashtags de siempre<input type="text" id="kH" value="${esc(b.hashtags||'')}"></label>
+    <label class="field">Evitar<input type="text" id="kV" value="${esc(b.avoid||'')}" placeholder="Palabras, temas o estilos que no quiere"></label>
+    <label class="field">Enlaces (uno por línea: Drive, Canva, manual de marca)<textarea id="kL" rows="2">${esc(b.links||'')}</textarea></label>
+    ${isNew?'':`<label class="check-line"><input type="checkbox" id="kOff" ${c.active===false?'checked':''}> Cliente en pausa (no aparece en el tablero)</label>`}
+    <div class="modal-foot"><div class="left">${isNew?'':'<button class="btn danger" id="kDel">Eliminar</button>'}</div><button class="btn" id="kX">Cancelar</button><button class="btn primary" id="kOk">Guardar</button></div>`,()=>{
+    if(focus==='marca')setTimeout(()=>{const e=$('#kBr');e&&e.scrollIntoView({block:'start'});$('#kT').focus()},60);
+    $('#kX').onclick=()=>closeModal();
+    if($('#kDel'))$('#kDel').onclick=()=>{const n=CM().posts.filter(x=>x.client===c.id).length;
+      if(!confirm(`¿Eliminar a ${c.name}${n?` y sus ${n} publicaciones`:''}? Si solo dejó de ser tu cliente por ahora, mejor márcalo "en pausa" y conservas su historial.`))return;
+      CM().clients=CM().clients.filter(x=>x.id!==c.id);CM().posts=CM().posts.filter(x=>x.client!==c.id);ui.cmClient=null;save();closeModal(true);RENDER.clientes()};
+    $('#kOk').onclick=()=>{const name=val('kN');if(!name)return toast('Escribe el nombre del cliente','bad');
+      const o=isNew?{id:uid(),created:Date.now(),notes:[]}:c;
+      Object.assign(o,{name,color:$('#kCo').value,contact:val('kC'),phone:val('kP'),email:val('kE'),start:val('kS'),designer:val('kD'),access:val('kA'),
+        nets:Object.fromEntries(CM_NETS.map(([k])=>[k,val('kn_'+k).replace(/^https?:\/\/(www\.)?(instagram|facebook|tiktok)\.com\//,'').replace(/\/$/,'')]).filter(x=>x[1])),
+        plan:Object.fromEntries(['posts','reels','tiktoks','stories'].map(k=>[k,+val('kp_'+k)||0]).filter(x=>x[1])),
+        brand:{tone:val('kT'),colors:val('kCl'),pillars:val('kPi').split(',').map(s=>s.trim()).filter(Boolean),hashtags:val('kH'),avoid:val('kV'),links:$('#kL').value.trim()},
+        active:!($('#kOff')&&$('#kOff').checked),upd:Date.now()});
+      if(o.designer&&!CM().team.includes(o.designer))CM().team.push(o.designer);
+      if(isNew){CM().clients.push(o);ui.cmClient=o.id;ui.cmFt='contenido'}save();closeModal(true);RENDER.clientes();toast(isNew?'✅ Cliente creado':'Guardado')};
+  },true);
+}
+function cmEditPost(id,pre={}){
+  const C=CM().clients.filter(c=>c.active!==false||c.id===pre.client);
+  if(!C.length)return toast('Primero crea un cliente','bad');
+  const isNew=!id,p=isNew?{client:pre.client||(C.length===1?C[0].id:''),date:pre.date||today(),time:'',nets:[],format:'Post',status:'Idea',title:'',pillar:'',copy:'',hashtags:'',link:'',who:'',feedback:''}:CM().posts.find(x=>x.id===id);
+  if(!p)return;let nets=(p.nets||[]).slice();
+  if(isNew&&p.client){const c=cmClient(p.client);nets=CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k])=>k);p.hashtags=(c.brand||{}).hashtags||'';p.who=c.designer||''}
+  const pil=cl=>((cmClient(cl).brand||{}).pillars||[]);
+  openModal(isNew?'Nueva publicación':'Publicación · '+cmClient(p.client).name,`
+    <div class="grid2"><label class="field">Cliente<select id="qC"><option value="">Elige…</option>${opts(C.map(c=>[c.id,c.name]),p.client)}</select></label><label class="field">Estado<select id="qS">${opts(CM_ST.map(s=>s[0]),p.status)}</select></label>
+      <label class="field">Fecha<input type="date" id="qD" value="${esc(p.date||'')}"></label><label class="field">Hora<input type="time" id="qT" value="${esc(p.time||'')}"></label>
+      <label class="field">Formato<select id="qF">${opts(CM_FMT,p.format)}</select></label><label class="field">Pilar<input type="text" id="qPi" value="${esc(p.pillar||'')}" list="qPil"></label></div>
+    <datalist id="qPil">${pil(p.client).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="field">Redes<div class="md-chips" style="margin-top:6px">${cmNetChips(nets,'data-qn')}</div></div>
+    <label class="field">Tema o idea<input type="text" id="qTi" value="${esc(p.title||'')}" placeholder="Ej: Reel lanzamiento de temporada"></label>
+    <label class="field">Copy<textarea id="qCo" rows="4">${esc(p.copy||'')}</textarea></label>
+    <label class="field">Hashtags<input type="text" id="qH" value="${esc(p.hashtags||'')}"></label>
+    <div class="grid2"><label class="field">Enlace del diseño (Drive, Canva…)<input type="text" id="qL" value="${esc(p.link||'')}"></label><label class="field">Quién lo diseña<input type="text" id="qW" value="${esc(p.who||'')}" list="cmTeam2"></label></div>
+    <datalist id="cmTeam2">${CM().team.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <label class="field" id="qFbW" style="${p.status==='Ajustes'||p.feedback?'':'display:none'}">Cambios que pidió el cliente<textarea id="qFb" rows="2">${esc(p.feedback||'')}</textarea></label>
+    <div class="modal-foot"><div class="left">${isNew?'':'<button class="btn danger" id="qDel">Eliminar</button> <button class="btn" id="qDup">Duplicar</button>'}</div><button class="btn" id="qX">Cancelar</button><button class="btn primary" id="qOk">Guardar</button></div>`,()=>{
+    $$('[data-qn]').forEach(b=>b.onclick=()=>{const k=b.dataset.qn,i=nets.indexOf(k);if(i>=0)nets.splice(i,1);else nets.push(k);b.classList.toggle('on',i<0)});
+    $('#qS').onchange=()=>{$('#qFbW').style.display=$('#qS').value==='Ajustes'?'':'none'};
+    $('#qC').onchange=()=>{const c=cmClient($('#qC').value);$('#qPil').innerHTML=pil(c.id).map(x=>`<option value="${esc(x)}">`).join('');
+      if(isNew){nets=CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k])=>k);$$('[data-qn]').forEach(b=>b.classList.toggle('on',nets.includes(b.dataset.qn)));if(!val('qH'))$('#qH').value=(c.brand||{}).hashtags||'';if(!val('qW'))$('#qW').value=c.designer||''}};
+    $('#qX').onclick=()=>closeModal();
+    if($('#qDel'))$('#qDel').onclick=()=>{if(!confirm('¿Eliminar esta publicación?'))return;CM().posts=CM().posts.filter(x=>x.id!==p.id);save();closeModal(true);RENDER.clientes()};
+    if($('#qDup'))$('#qDup').onclick=()=>{const d={...p,id:uid(),status:'Idea',created:Date.now(),feedback:'',sentAt:null,okAt:null,pubAt:null};CM().posts.push(d);save();closeModal(true);RENDER.clientes();cmEditPost(d.id)};
+    $('#qOk').onclick=()=>{const cl=$('#qC').value;if(!cl)return toast('Elige el cliente','bad');
+      const o=isNew?{id:uid(),created:Date.now()}:p,st=$('#qS').value;
+      Object.assign(o,{client:cl,date:val('qD'),time:val('qT'),format:$('#qF').value,pillar:val('qPi'),nets:nets.slice(),title:val('qTi'),copy:$('#qCo').value.trim(),hashtags:val('qH'),link:val('qL'),who:val('qW'),feedback:$('#qFb').value.trim()});
+      if(o.status!==st||isNew){o.status=o.status||'Idea';cmSetStatus(o,st)}o.upd=Date.now();
+      if(o.who&&!CM().team.includes(o.who))CM().team.push(o.who);
+      if(isNew)CM().posts.push(o);save();closeModal(true);RENDER.clientes();toast('Guardado')};
+  },true);
+}
+
+/* ---------- Excel ---------- */
+let xlsxP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xlsxP)return xlsxP;
+  const b=(document.getElementById('xlsx-lib')||{}).textContent||'';
+  xlsxP=new Promise((res,rej)=>{if(!b.trim()){xlsxP=null;return rej(new Error('sin lector'))}
+    const bin=atob(b.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const s=document.createElement('script');s.src=URL.createObjectURL(new Blob([u],{type:'text/javascript'}));s.onload=()=>window.XLSX?res(window.XLSX):(xlsxP=null,rej(new Error('lector')));s.onerror=()=>{xlsxP=null;rej(new Error('lector'))};document.head.appendChild(s)});
+  return xlsxP}
+const CM_COLS=['Cliente','Fecha','Hora','Redes','Formato','Estado','Pilar','Tema','Copy','Hashtags','Enlace diseño','Diseña','Comentarios','ID'];
+const CM_CCOLS=['Cliente','Instagram','Facebook','TikTok','Posts al mes','Reels al mes','TikToks al mes','Historias al mes','Contacto','WhatsApp','Correo','Diseña','Tono de voz','Hashtags','Pilares','En pausa'];
+function cmExcelMenu(){
+  const C=CM().clients,mk=cmMonth();
+  openModal('Excel',`
+    <div class="subhead" style="margin-top:0">⬇️ Descargar a Excel</div>
+    <div class="grid2"><label class="field">Cliente<select id="xC"><option value="">Todos los clientes</option>${opts(C.map(c=>[c.id,c.name]),ui.cmClient||'')}</select></label>
+      <label class="field">Periodo<select id="xP"><option value="mes">Mes de ${cap(parseISO(mk+'-01').toLocaleDateString('es-CO',{month:'long'}))}</option><option value="prox">Próximos 30 días</option><option value="todo">Todo</option></select></label></div>
+    <p class="small muted" style="margin:0 0 10px">Un archivo con la parrilla (fecha, redes, formato, estado, copy, enlace del diseño…) y la lista de clientes. Sirve para compartirlo con quien diseña o con el cliente.</p>
+    <button class="btn primary" id="xDl">${ic('download')} Descargar Excel</button>
+    <div class="subhead">⬆️ Importar desde Excel</div>
+    <p class="small muted" style="margin:0 0 10px">Sube un Excel con una hoja <b>Contenido</b> y/o una hoja <b>Clientes</b>, con las mismas columnas del archivo que descargas. Si una fila trae <b>ID</b>, actualizo esa publicación; si no, la creo. Los clientes que no existan se crean solos. Antes de guardar te muestro qué va a cambiar.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="xIm">${ic('upload')} Elegir archivo</button><button class="btn" id="xTp">Descargar plantilla vacía</button></div>
+    <p class="small muted" style="margin:12px 0 0">El Excel se lee y se crea solo en tu dispositivo. Edítalo donde quieras (Excel, Numbers o Google Sheets) y vuelve a importarlo: así puedes trabajar la parrilla en la hoja de cálculo y traer los cambios a DanniOS.</p>`,()=>{
+    $('#xDl').onclick=()=>cmExport(val('xC'),$('#xP').value);
+    $('#xIm').onclick=()=>{closeModal();cmImportPick()};
+    $('#xTp').onclick=()=>cmExport(null,'plantilla');
+  });
+}
+async function cmExport(cid,per){
+  let X;try{X=await loadXLSX()}catch(e){return toast('No pude abrir el lector de Excel','bad')}
+  const t=today(),mk=cmMonth();let P=CM().posts.filter(p=>!cid||p.client===cid);
+  if(per==='mes')P=P.filter(p=>(p.date||'').startsWith(mk));else if(per==='prox')P=P.filter(p=>p.date>=t&&p.date<=addDays(t,30));else if(per==='plantilla')P=[];
+  P.sort((a,b)=>(cmClient(a.client).name+a.date+(a.time||'')).localeCompare(cmClient(b.client).name+b.date+(b.time||'')));
+  const rows=P.map(p=>[cmClient(p.client).name,p.date?parseISO(p.date):'',p.time||'',(p.nets||[]).map(n=>(CM_NETS.find(x=>x[0]===n)||[])[1]).join(', '),p.format||'',p.status||'',p.pillar||'',p.title||'',p.copy||'',p.hashtags||'',p.link||'',p.who||'',p.feedback||'',p.id]);
+  const ws=X.utils.aoa_to_sheet([CM_COLS,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
+  ws['!cols']=[18,12,8,22,12,13,14,30,50,30,30,14,30,16].map(w=>({wch:w}));ws['!autofilter']={ref:X.utils.encode_range({s:{c:0,r:0},e:{c:CM_COLS.length-1,r:Math.max(1,rows.length)}})};
+  const CL=(per==='plantilla'?[]:CM().clients.filter(c=>!cid||c.id===cid)).map(c=>{const n=c.nets||{},p=c.plan||{},b=c.brand||{};return [c.name,n.ig||'',n.fb||'',n.tt||'',p.posts||'',p.reels||'',p.tiktoks||'',p.stories||'',c.contact||'',c.phone||'',c.email||'',c.designer||'',b.tone||'',b.hashtags||'',(b.pillars||[]).join(', '),c.active===false?'Sí':'']});
+  const ws2=X.utils.aoa_to_sheet([CM_CCOLS,...CL]);ws2['!cols']=CM_CCOLS.map((h,i)=>({wch:i===0?20:i>11?24:14}));
+  const ws3=X.utils.aoa_to_sheet([['Opciones válidas'],['Estado: '+CM_ST.map(s=>s[0]).join(' · ')],['Formato: '+CM_FMT.join(' · ')],['Redes: Instagram, Facebook, TikTok (separadas por coma)'],['Fecha: AAAA-MM-DD · Hora: HH:MM (24 h)'],['ID: déjalo como está para actualizar; vacío para crear una nueva']]);ws3['!cols']=[{wch:90}];
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Contenido');X.utils.book_append_sheet(wb,ws2,'Clientes');X.utils.book_append_sheet(wb,ws3,'Ayuda');
+  const nm=per==='plantilla'?'Plantilla Go-To.xlsx':`Go-To ${cid?cmClient(cid).name+' ':''}${per==='mes'?mk:per==='prox'?'próximos 30 días':'todo'}.xlsx`;
+  X.writeFile(wb,nm.replace(/[\\/:*?"<>|]/g,''));toast('⬇️ Excel descargado');
+}
+function cmImportPick(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls,.csv,.numbers';i.onchange=()=>i.files[0]&&cmImport(i.files[0]);i.click()}
+const cmKey=s=>mdNorm(s).replace(/[^a-z0-9]/g,'');
+function cmCellDate(v){if(v instanceof Date&&!isNaN(v))return iso(new Date(v.getFullYear(),v.getMonth(),v.getDate()+(v.getHours()>=12?1:0)));
+  const s=String(v||'').trim();if(!s)return '';let m;
+  if((m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/)))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if((m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/))){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+  return ''}
+function cmCellTime(v){if(v instanceof Date&&!isNaN(v))return String(v.getHours()).padStart(2,'0')+':'+String(v.getMinutes()).padStart(2,'0');
+  if(typeof v==='number'&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  const s=mdNorm(String(v||'')).trim(),m=s.match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?)?/);if(!m||!s)return '';let h=+m[1];const pm=m[3]&&m[3].startsWith('p');if(pm&&h<12)h+=12;if(m[3]&&!pm&&h===12)h=0;return h<24?String(h).padStart(2,'0')+':'+(m[2]||'00'):''}
+async function cmImport(file){
+  let X;try{X=await loadXLSX()}catch(e){return toast('No pude abrir el lector de Excel','bad')}
+  let wb;try{wb=X.read(await file.arrayBuffer(),{cellDates:true})}catch(e){return toast('No pude leer ese archivo. Guárdalo como .xlsx e inténtalo de nuevo','bad')}
+  const sheetBy=re=>wb.SheetNames.find(n=>re.test(mdNorm(n))),rowsOf=n=>n?X.utils.sheet_to_json(wb.Sheets[n],{defval:'',raw:true}):[];
+  const map=r=>{const o={};Object.entries(r).forEach(([k,v])=>o[cmKey(k)]=v);return o};
+  let cs=sheetBy(/client/),ps=sheetBy(/contenido|parrilla|publicac|calendario|posts/);
+  if(!ps&&!cs){const first=rowsOf(wb.SheetNames[0]).map(map);if(first.length&&('fecha' in first[0]||'formato' in first[0]))ps=wb.SheetNames[0];else if(first.length&&'cliente' in first[0])cs=wb.SheetNames[0]}
+  const CR=rowsOf(cs).map(map).filter(r=>String(r.cliente||'').trim()),PR=rowsOf(ps).map(map).filter(r=>String(r.cliente||'').trim()&&(r.fecha||r.tema||r.copy||r.formato));
+  if(!CR.length&&!PR.length)return toast('No encontré filas con la columna "Cliente". Usa la plantilla de DanniOS','bad');
+  const byName={};CM().clients.forEach(c=>byName[cmKey(c.name)]=c);
+  const newC=[...new Set([...CR,...PR].map(r=>String(r.cliente).trim()).filter(n=>!byName[cmKey(n)]))];
+  const fmtOf=v=>{const k=cmKey(v);return CM_FMT.find(f=>cmKey(f)===k)||(/reel/.test(k)?'Reel':/carru/.test(k)?'Carrusel':/histor|stor/.test(k)?'Historia':/tiktok|video/.test(k)?'Video TikTok':/live|vivo/.test(k)?'Live':'Post')};
+  const stOf=v=>{const k=cmKey(v);return (CM_ST.find(s=>cmKey(s[0])===k)||[])[0]||(/aprobad/.test(k)?'Aprobado':/aprob|revis/.test(k)?'Para aprobar':/ajust|cambi/.test(k)?'Ajustes':/dise/.test(k)?'En diseño':/program/.test(k)?'Programado':/public/.test(k)?'Publicado':'Idea')};
+  const netsOf=v=>{const k=mdNorm(v);return CM_NETS.filter(([c,l,s])=>k.includes(mdNorm(l))||new RegExp('\\b'+s.toLowerCase()+'\\b').test(k)).map(x=>x[0])};
+  let upd=0,add=0;const ops=PR.map(r=>{const id=String(r.id||'').trim(),ex=id&&CM().posts.find(p=>p.id===id);ex?upd++:add++;return {r,ex}});
+  openModal('Importar desde Excel',`<p>Encontré en <b>${esc(file.name)}</b>:</p><ul class="cm-imp">
+      ${CR.length?`<li>👥 <b>${CR.length}</b> cliente${CR.length>1?'s':''} en la hoja ${esc(cs)}</li>`:''}
+      ${newC.length?`<li>🆕 Se crean <b>${newC.length}</b> cliente${newC.length>1?'s':''} nuevo${newC.length>1?'s':''}: ${newC.slice(0,8).map(esc).join(', ')}${newC.length>8?'…':''}</li>`:''}
+      ${add?`<li>➕ <b>${add}</b> publicaciones nuevas</li>`:''}${upd?`<li>✏️ <b>${upd}</b> publicaciones actualizadas (las que tienen ID)</li>`:''}</ul>
+    <p class="small muted">No se borra nada: lo que no esté en el Excel queda como está en DanniOS.</p>
+    <div class="modal-foot"><button class="btn" id="iX">Cancelar</button><button class="btn primary" id="iOk">Importar</button></div>`,()=>{
+    $('#iX').onclick=()=>closeModal();
+    $('#iOk').onclick=()=>{
+      const getC=name=>{const k=cmKey(name);if(byName[k])return byName[k];const c={id:uid(),created:Date.now(),name:String(name).trim(),color:CM_COLORS[CM().clients.length%CM_COLORS.length],nets:{},plan:{},brand:{},notes:[],active:true};CM().clients.push(c);byName[k]=c;return c};
+      CR.forEach(r=>{const c=getC(r.cliente),s=v=>String(v||'').trim(),nn=v=>+String(v||'').replace(/\D/g,'')||0;
+        c.nets=c.nets||{};[['instagram','ig'],['facebook','fb'],['tiktok','tt']].forEach(([k,n])=>{if(s(r[k]))c.nets[n]=s(r[k])});
+        c.plan=c.plan||{};[['postsalmes','posts'],['reelsalmes','reels'],['tiktoksalmes','tiktoks'],['historiasalmes','stories']].forEach(([k,n])=>{if(s(r[k]))c.plan[n]=nn(r[k])});
+        if(s(r.contacto))c.contact=s(r.contacto);if(s(r.whatsapp))c.phone=s(r.whatsapp);if(s(r.correo))c.email=s(r.correo);if(s(r.disena))c.designer=s(r.disena);
+        c.brand=c.brand||{};if(s(r.tonodevoz))c.brand.tone=s(r.tonodevoz);if(s(r.hashtags))c.brand.hashtags=s(r.hashtags);if(s(r.pilares))c.brand.pillars=s(r.pilares).split(',').map(x=>x.trim()).filter(Boolean);
+        if('enpausa' in r)c.active=!/^(si|sí|x|1|true)$/i.test(s(r.enpausa));c.upd=Date.now()});
+      ops.forEach(({r,ex})=>{const c=getC(r.cliente),s=v=>String(v||'').trim(),o=ex||{id:uid(),created:Date.now(),status:'Idea'};
+        Object.assign(o,{client:c.id,date:cmCellDate(r.fecha)||o.date||'',time:cmCellTime(r.hora)||(ex?o.time:''),nets:s(r.redes)?netsOf(r.redes):(o.nets||CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k])=>k)),
+          format:s(r.formato)?fmtOf(r.formato):(o.format||'Post'),pillar:s(r.pilar)||o.pillar||'',title:s(r.tema)||o.title||'',copy:s(r.copy)||o.copy||'',hashtags:s(r.hashtags)||o.hashtags||'',link:s(r.enlacediseno)||o.link||'',who:s(r.disena)||o.who||'',feedback:s(r.comentarios)||o.feedback||'',upd:Date.now()});
+        if(s(r.estado))cmSetStatus(o,stOf(r.estado));if(!ex)CM().posts.push(o)});
+      save();closeModal(true);ui.cmClient=null;ui.cmTab='tablero';RENDER.clientes();toast(`✅ Importado: ${add+upd} publicaciones${newC.length?` · ${newC.length} clientes nuevos`:''}`)};
+  });
+}
+
+/* ---------- vínculo con Pendientes / Calendario / Google Calendar ---------- */
+if(typeof LINK_SRC==='object'){
+  LINK_SRC.cm={l:'Clientes Go-To',e:'📱',tab:'clientes',area:'goto',list:()=>CM().posts.filter(p=>p.date&&p.status!=='Idea'),
+    text:p=>`${cmClient(p.client).name}: ${p.format||'Publicación'}${cmNetsTxt(p)?' · '+cmNetsTxt(p):''}`,info:p=>`${p.status}${p.title?' · '+p.title:''}`,
+    done:p=>cmDone(p),setDone:(p,v)=>{cmSetStatus(p,v?(p.status==='Programado'?'Programado':'Publicado'):'Aprobado')},
+    open:p=>{setTab('clientes');setTimeout(()=>cmEditPost(p.id),60)}};
+  if(typeof LINK_PF==='object')LINK_PF.cm='goto';
+}

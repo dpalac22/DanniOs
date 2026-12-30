@@ -20,6 +20,7 @@ const SEC_PF={
   salud:['personal'],ninas:['personal'],mercado:['personal'],
   pacientes:['we'],empresas:['we'],banco:['we'],fechas:['we'],
   ugc:['danni'],
+  clientes:['goto'],
   contenido:['danni','we','goto'],instagram:['danni','we','goto'],
   finanzas:['personal','we','danni','goto'],
 };
