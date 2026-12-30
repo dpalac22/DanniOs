@@ -1324,6 +1324,8 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .cm-desc{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cm-about{font-size:14.5px;line-height:1.5;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--cc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--cc) 25%,var(--line));margin:-2px 0 12px}
 .cm-about.empty{display:block;width:100%;text-align:left;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;border-style:dashed;background:var(--card)}
+
+.cm-web{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:#7c3aed;text-decoration:none;word-break:break-all}
 </style>
 </head>
 <body>
@@ -5268,6 +5270,7 @@ const CM_PRIO=[['alta','🔴','Alta','Urgente: necesita atención esta semana'],
 const cmPrio=c=>CM_PRIO.find(x=>x[0]===(c&&c.prio))||CM_PRIO[1];
 const cmPrioTag=(c,attr='')=>{const P=cmPrio(c);return `<span class="cm-prio p-${P[0]}" ${attr} title="${P[3]}">${P[1]} ${P[2]}</span>`};
 const cmPrioRank=c=>CM_PRIO.indexOf(cmPrio(c));
+const cmUrl=u=>/^https?:\/\//i.test(u)?u:'https://'+String(u).trim();
 const CM=()=>{const s=state.cm=state.cm||{};if(!Array.isArray(s.clients))s.clients=[];if(!Array.isArray(s.posts))s.posts=[];if(!Array.isArray(s.team))s.team=['Diseñador(a)','Yo'];return s};
 const cmClient=id=>CM().clients.find(c=>c.id===id)||{id,name:'Cliente',color:'#94a3b8',plan:{},nets:{}};
 const cmStColor=s=>(CM_ST.find(x=>x[0]===s)||CM_ST[0])[1];
@@ -5418,7 +5421,7 @@ function cmFicha(B){
   const c=cmClient(ui.cmClient),ft=ui.cmFt||'contenido',mk=cmMonth(),P=cmPostsOf(c.id,mk).sort((a,b)=>((a.date||'9')+(a.time||'')).localeCompare((b.date||'9')+(b.time||''))),tot=cmPlanTotal(c),done=P.filter(cmDone).length;
   const cnt=k=>P.filter(p=>k==='reels'?/reel|tiktok/i.test(p.format||''):k==='stories'?/historia/i.test(p.format||''):!/reel|tiktok|historia/i.test(p.format||'')).length;
   B.innerHTML=`<div class="cm-fh" style="--cc:${c.color}"><button class="btn icon sm" id="cmBack">‹</button><span class="cm-av lg">${esc(c.name.charAt(0).toUpperCase())}</span>
-      <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''} ${cmPrioTag(c,'id="cmPrT" role="button"')}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div></div>
+      <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''} ${cmPrioTag(c,'id="cmPrT" role="button"')}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div>${c.web?`<a class="cm-web" href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">🌐 ${esc(c.web.replace(/^https?:\/\/(www\.)?/,''))}</a>`:''}</div>
       <button class="btn sm" id="cmEd">${ic('edit')} Editar</button></div>
     ${c.desc?`<div class="cm-about" style="--cc:${c.color}">${esc(c.desc).replace(/\n/g,'<br>')}</div>`:`<button class="cm-about empty" id="cmAddDs">＋ Agrega una descripción de la marca para saber de qué se trata</button>`}
     <div class="seg cm-ft">${[['contenido','📅 Contenido'],['marca','🎨 Su marca'],['datos','📇 Datos'],['notas','📝 Notas']].map(([k,l])=>`<button data-ft="${k}" class="${ft===k?'on':''}">${l}</button>`).join('')}</div>
@@ -5446,7 +5449,7 @@ function cmFicha(B){
     $$('[data-cp]',F_).forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.cp);toast('📋 Color copiado')}catch(_){prompt('Copia el color:',b.dataset.cp)}});
   }else if(ft==='datos'){
     const row=(l,v)=>v?`<div class="cm-kv"><span>${l}</span><div>${v}</div></div>`:'';
-    F_.innerHTML=`<div class="panel">${row('👤 Contacto',esc(c.contact||''))}${row('📱 WhatsApp',c.phone?`<a href="https://wa.me/${(n=>n.length===10?'57'+n:n)(String(c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>`:'')}${row('✉️ Correo',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
+    F_.innerHTML=`<div class="panel">${row('🌐 Página web',c.web?`<a href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//,''))}</a>`:'')}${row('👤 Contacto',esc(c.contact||''))}${row('📱 WhatsApp',c.phone?`<a href="https://wa.me/${(n=>n.length===10?'57'+n:n)(String(c.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(c.phone)}</a>`:'')}${row('✉️ Correo',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
       ${row('📦 Plan mensual',[pl.posts&&`${pl.posts} posts`,pl.reels&&`${pl.reels} reels`,pl.tiktoks&&`${pl.tiktoks} TikToks`,pl.stories&&`${pl.stories} historias`].filter(Boolean).join(' · '))}${row('📆 Desde',c.start?fmtLong(c.start):'')}${row('🎨 Diseña',esc(c.designer||''))}
       ${row('🔐 Accesos',esc(c.access||''))}<p class="small muted" style="margin:10px 0 0">Por seguridad, DanniOS no guarda contraseñas: anota solo <b>dónde</b> están (por ejemplo, "en mi gestor de contraseñas" o "Meta Business Suite").</p>
       <button class="btn sm" id="cmEd3" style="margin-top:10px">${ic('edit')} Editar datos</button></div>`;
@@ -5491,6 +5494,7 @@ function cmEditClient(id,focus){
     <div class="field">Prioridad<div class="cm-prsel">${CM_PRIO.map(([k,e,l,d])=>`<label class="cm-pro p-${k}"><input type="radio" name="kPr" value="${k}" ${cmPrio(c)[0]===k?'checked':''}><span>${e}</span><div><b>${l}</b><small>${d}</small></div></label>`).join('')}</div></div>
     <div class="subhead" style="margin-top:4px">Redes que manejas</div>
     <div class="grid3">${CM_NETS.map(([k,l])=>`<label class="field">${l}<input type="text" id="kn_${k}" value="${esc(n[k]||'')}" placeholder="@usuario"></label>`).join('')}</div>
+    <label class="field">🌐 Página web<input type="text" inputmode="url" id="kW" value="${esc(c.web||'')}" placeholder="Ej: www.cafearoma.com"></label>
     <div class="subhead">Plan del mes</div>
     <div class="grid3 cm-pl">${[['posts','Posts y carruseles'],['reels','Reels'],['tiktoks','TikToks'],['stories','Historias']].map(([k,l])=>`<label class="field">${l}<input type="number" min="0" inputmode="numeric" id="kp_${k}" value="${esc(p[k]||'')}"></label>`).join('')}</div>
     <div class="subhead">Contacto</div>
@@ -5519,7 +5523,7 @@ function cmEditClient(id,focus){
       CM().clients=CM().clients.filter(x=>x.id!==c.id);CM().posts=CM().posts.filter(x=>x.client!==c.id);ui.cmClient=null;save();closeModal(true);RENDER.clientes()};
     $('#kOk').onclick=()=>{const name=val('kN');if(!name)return toast('Escribe el nombre del cliente','bad');
       const o=isNew?{id:uid(),created:Date.now(),notes:[]}:c;
-      Object.assign(o,{name,desc:$('#kDs').value.trim(),color:$('#kCo').value,contact:val('kC'),phone:val('kP'),email:val('kE'),start:val('kS'),designer:val('kD'),access:val('kA'),
+      Object.assign(o,{name,desc:$('#kDs').value.trim(),web:val('kW').replace(/\/+$/,''),color:$('#kCo').value,contact:val('kC'),phone:val('kP'),email:val('kE'),start:val('kS'),designer:val('kD'),access:val('kA'),
         nets:Object.fromEntries(CM_NETS.map(([k])=>[k,val('kn_'+k).replace(/^https?:\/\/(www\.)?(instagram|facebook|tiktok)\.com\//,'').replace(/\/$/,'')]).filter(x=>x[1])),
         plan:Object.fromEntries(['posts','reels','tiktoks','stories'].map(k=>[k,+val('kp_'+k)||0]).filter(x=>x[1])),
         brand:{tone:val('kT'),fonts:val('kCl'),palette:cmReadPal(),pillars:val('kPi').split(',').map(s=>s.trim()).filter(Boolean),hashtags:val('kH'),avoid:val('kV'),links:$('#kL').value.trim()},
@@ -5573,7 +5577,7 @@ function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xlsxP)
     const s=document.createElement('script');s.src=URL.createObjectURL(new Blob([u],{type:'text/javascript'}));s.onload=()=>window.XLSX?res(window.XLSX):(xlsxP=null,rej(new Error('lector')));s.onerror=()=>{xlsxP=null;rej(new Error('lector'))};document.head.appendChild(s)});
   return xlsxP}
 const CM_COLS=['Cliente','Fecha','Hora','Redes','Formato','Estado','Pilar','Tema','Copy','Hashtags','Enlace diseño','Diseña','Comentarios','ID'];
-const CM_CCOLS=['Cliente','Descripción','Prioridad','Instagram','Facebook','TikTok','Posts al mes','Reels al mes','TikToks al mes','Historias al mes','Contacto','WhatsApp','Correo','Diseña','Tono de voz','Colores','Tipografías','Hashtags','Pilares','En pausa'];
+const CM_CCOLS=['Cliente','Descripción','Página web','Prioridad','Instagram','Facebook','TikTok','Posts al mes','Reels al mes','TikToks al mes','Historias al mes','Contacto','WhatsApp','Correo','Diseña','Tono de voz','Colores','Tipografías','Hashtags','Pilares','En pausa'];
 function cmExcelMenu(){
   const C=CM().clients,mk=cmMonth();
   openModal('Excel',`
@@ -5599,7 +5603,7 @@ async function cmExport(cid,per){
   const rows=P.map(p=>[cmClient(p.client).name,p.date?parseISO(p.date):'',p.time||'',(p.nets||[]).map(n=>(CM_NETS.find(x=>x[0]===n)||[])[1]).join(', '),p.format||'',p.status||'',p.pillar||'',p.title||'',p.copy||'',p.hashtags||'',p.link||'',p.who||'',p.feedback||'',p.id]);
   const ws=X.utils.aoa_to_sheet([CM_COLS,...rows],{cellDates:true,dateNF:'yyyy-mm-dd'});
   ws['!cols']=[18,12,8,22,12,13,14,30,50,30,30,14,30,16].map(w=>({wch:w}));ws['!autofilter']={ref:X.utils.encode_range({s:{c:0,r:0},e:{c:CM_COLS.length-1,r:Math.max(1,rows.length)}})};
-  const CL=(per==='plantilla'?[]:CM().clients.filter(c=>!cid||c.id===cid)).map(c=>{const n=c.nets||{},p=c.plan||{},b=c.brand||{};return [c.name,c.desc||'',cmPrio(c)[2],n.ig||'',n.fb||'',n.tt||'',p.posts||'',p.reels||'',p.tiktoks||'',p.stories||'',c.contact||'',c.phone||'',c.email||'',c.designer||'',b.tone||'',(b.palette||[]).map(cmPalTxt).join('\n'),cmFonts(b),b.hashtags||'',(b.pillars||[]).join(', '),c.active===false?'Sí':'']});
+  const CL=(per==='plantilla'?[]:CM().clients.filter(c=>!cid||c.id===cid)).map(c=>{const n=c.nets||{},p=c.plan||{},b=c.brand||{};return [c.name,c.desc||'',c.web||'',cmPrio(c)[2],n.ig||'',n.fb||'',n.tt||'',p.posts||'',p.reels||'',p.tiktoks||'',p.stories||'',c.contact||'',c.phone||'',c.email||'',c.designer||'',b.tone||'',(b.palette||[]).map(cmPalTxt).join('\n'),cmFonts(b),b.hashtags||'',(b.pillars||[]).join(', '),c.active===false?'Sí':'']});
   const ws2=X.utils.aoa_to_sheet([CM_CCOLS,...CL]);ws2['!cols']=CM_CCOLS.map((h,i)=>({wch:i===0?20:i>11?24:14}));
   const ws3=X.utils.aoa_to_sheet([['Opciones válidas'],['Estado: '+CM_ST.map(s=>s[0]).join(' · ')],['Formato: '+CM_FMT.join(' · ')],['Redes: Instagram, Facebook, TikTok (separadas por coma)'],['Fecha: AAAA-MM-DD · Hora: HH:MM (24 h)'],['ID: déjalo como está para actualizar; vacío para crear una nueva']]);ws3['!cols']=[{wch:90}];
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Contenido');X.utils.book_append_sheet(wb,ws2,'Clientes');X.utils.book_append_sheet(wb,ws3,'Ayuda');
@@ -5645,7 +5649,7 @@ async function cmImport(file){
         c.plan=c.plan||{};[['postsalmes','posts'],['reelsalmes','reels'],['tiktoksalmes','tiktoks'],['historiasalmes','stories']].forEach(([k,n])=>{if(s(r[k]))c.plan[n]=nn(r[k])});
         if(s(r.contacto))c.contact=s(r.contacto);if(s(r.whatsapp))c.phone=s(r.whatsapp);if(s(r.correo))c.email=s(r.correo);if(s(r.disena))c.designer=s(r.disena);
         c.brand=c.brand||{};if(s(r.tonodevoz))c.brand.tone=s(r.tonodevoz);if(s(r.colores)){const P=cmPalParse(r.colores);if(P.length)c.brand.palette=P}if(s(r.tipografias))c.brand.fonts=s(r.tipografias);if(s(r.hashtags))c.brand.hashtags=s(r.hashtags);if(s(r.pilares))c.brand.pillars=s(r.pilares).split(',').map(x=>x.trim()).filter(Boolean);
-        if(s(r.descripcion))c.desc=s(r.descripcion);
+        if(s(r.descripcion))c.desc=s(r.descripcion);if(s(r.paginaweb||r.web||r.sitioweb))c.web=s(r.paginaweb||r.web||r.sitioweb);
         if(s(r.prioridad)){const k=mdNorm(r.prioridad);c.prio=/alt|urg|1|roj/.test(k)?'alta':/baj|3|verd/.test(k)?'baja':'media'}
         if('enpausa' in r)c.active=!/^(si|sí|x|1|true)$/i.test(s(r.enpausa));c.upd=Date.now()});
       ops.forEach(({r,ex})=>{const c=getC(r.cliente),s=v=>String(v||'').trim(),o=ex||{id:uid(),created:Date.now(),status:'Idea'};
