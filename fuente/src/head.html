@@ -1286,6 +1286,18 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
   .cm-apk .btn{flex:1;min-height:38px}
   .cm-fh h2{font-size:19px}
 }
+
+.cm-palf{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cm-pr{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.1fr) 28px;gap:8px;align-items:center}
+.cm-pc{width:44px;height:40px;padding:2px;border-radius:10px;border:1px solid var(--line2);background:var(--card);cursor:pointer}
+.cm-pf{position:relative;display:block}.cm-pf span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:var(--muted);pointer-events:none}
+.cm-pf input{width:100%;padding-left:46px!important}.cm-pf:first-of-type input{padding-left:40px!important}
+.cm-px{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
+.cm-pal{display:flex;flex-direction:column;gap:8px}
+.cm-sw{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;cursor:pointer;font:inherit;color:var(--text)}
+.cm-sw i{width:46px;height:46px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.cm-sw div{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.cm-sw b{width:100%;font-size:14.5px}.cm-sw small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+@media (max-width:700px){.cm-pr{grid-template-columns:44px minmax(0,1fr) 28px;row-gap:6px}.cm-pr .cm-pf{grid-column:2/3}.cm-pr .cm-px{grid-row:1;grid-column:3}}
 </style>
 </head>
 <body>
