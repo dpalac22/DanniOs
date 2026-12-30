@@ -1298,6 +1298,11 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .cm-sw i{width:46px;height:46px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .cm-sw div{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.cm-sw b{width:100%;font-size:14.5px}.cm-sw small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 @media (max-width:700px){.cm-pr{grid-template-columns:44px minmax(0,1fr) 28px;row-gap:6px}.cm-pr .cm-pf{grid-column:2/3}.cm-pr .cm-px{grid-row:1;grid-column:3}}
+
+.cm-nb{display:flex;flex-direction:column;gap:6px}
+.cm-mic.rec{background:linear-gradient(135deg,#ef4444,#ec4899);color:#fff;border-color:transparent;animation:vzPulse 1.4s infinite}
+.cm-nhint{margin:-4px 0 10px}
+@media (max-width:700px){.cm-nb{flex-direction:row}.cm-nb .btn{flex:1;min-height:42px}}
 </style>
 </head>
 <body>
@@ -5415,9 +5420,14 @@ function cmFicha(B){
     $('#cmEd3').onclick=()=>cmEditClient(c.id);
   }else{
     const N=(c.notes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
-    F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><button class="btn sm primary" id="cmNA">Guardar nota</button></div>
+    F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Escribe o graba con 🎙️: reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><div class="cm-nb"><button class="btn sm cm-mic" id="cmNM" type="button">${ic('mic')} <span>Grabar</span></button><button class="btn sm primary" id="cmNA">Guardar nota</button></div></div>
+      <div class="small muted cm-nhint" id="cmNH" hidden>🎙️ Te escucho… habla con calma. Toca <b>Detener</b> cuando termines, revisa el texto y pulsa <b>Guardar nota</b>.</div>
       ${N.map(n=>`<div class="cm-note"><small>${fmtLong(n.date)}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div><button class="link" data-nd="${n.id}">Borrar</button></div>`).join('')||'<div class="small muted" style="margin-top:10px">Aún no hay notas.</div>'}</div>`;
-    $('#cmNA').onclick=()=>{const t=val('cmNT');if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),date:val('cmND')||today(),text:t});save();cmFicha(B)};
+    const mic=$('#cmNM'),ta=$('#cmNT');
+    mic.onclick=()=>{if(!VSR){toast('Toca el campo y usa el 🎤 del teclado para dictar');ta.focus();return}
+      mdDictate(ta,mic);setTimeout(()=>{const on=mic.classList.contains('rec');$('span',mic).textContent=on?'Detener':'Grabar';$('#cmNH').hidden=!on},80)};
+    new MutationObserver(()=>{const on=mic.classList.contains('rec');$('span',mic).textContent=on?'Detener':'Grabar';$('#cmNH').hidden=!on}).observe(mic,{attributes:true,attributeFilter:['class']});
+    $('#cmNA').onclick=()=>{if(typeof mdRecog!=='undefined'&&mdRecog)mdRecog.stop();const t=val('cmNT');if(!t)return toast('Escribe o graba la nota primero','bad');c.notes=c.notes||[];c.notes.push({id:uid(),date:val('cmND')||today(),text:t});save();toast('📝 Nota guardada');cmFicha(B)};
     $$('[data-nd]',F_).forEach(b=>b.onclick=()=>{if(!confirm('¿Borrar esta nota?'))return;c.notes=c.notes.filter(n=>n.id!==b.dataset.nd);save();cmFicha(B)});
   }
 }

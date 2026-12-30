@@ -182,9 +182,14 @@ function cmFicha(B){
     $('#cmEd3').onclick=()=>cmEditClient(c.id);
   }else{
     const N=(c.notes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
-    F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><button class="btn sm primary" id="cmNA">Guardar nota</button></div>
+    F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Escribe o graba con 🎙️: reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><div class="cm-nb"><button class="btn sm cm-mic" id="cmNM" type="button">${ic('mic')} <span>Grabar</span></button><button class="btn sm primary" id="cmNA">Guardar nota</button></div></div>
+      <div class="small muted cm-nhint" id="cmNH" hidden>🎙️ Te escucho… habla con calma. Toca <b>Detener</b> cuando termines, revisa el texto y pulsa <b>Guardar nota</b>.</div>
       ${N.map(n=>`<div class="cm-note"><small>${fmtLong(n.date)}</small><div>${esc(n.text).replace(/\n/g,'<br>')}</div><button class="link" data-nd="${n.id}">Borrar</button></div>`).join('')||'<div class="small muted" style="margin-top:10px">Aún no hay notas.</div>'}</div>`;
-    $('#cmNA').onclick=()=>{const t=val('cmNT');if(!t)return;c.notes=c.notes||[];c.notes.push({id:uid(),date:val('cmND')||today(),text:t});save();cmFicha(B)};
+    const mic=$('#cmNM'),ta=$('#cmNT');
+    mic.onclick=()=>{if(!VSR){toast('Toca el campo y usa el 🎤 del teclado para dictar');ta.focus();return}
+      mdDictate(ta,mic);setTimeout(()=>{const on=mic.classList.contains('rec');$('span',mic).textContent=on?'Detener':'Grabar';$('#cmNH').hidden=!on},80)};
+    new MutationObserver(()=>{const on=mic.classList.contains('rec');$('span',mic).textContent=on?'Detener':'Grabar';$('#cmNH').hidden=!on}).observe(mic,{attributes:true,attributeFilter:['class']});
+    $('#cmNA').onclick=()=>{if(typeof mdRecog!=='undefined'&&mdRecog)mdRecog.stop();const t=val('cmNT');if(!t)return toast('Escribe o graba la nota primero','bad');c.notes=c.notes||[];c.notes.push({id:uid(),date:val('cmND')||today(),text:t});save();toast('📝 Nota guardada');cmFicha(B)};
     $$('[data-nd]',F_).forEach(b=>b.onclick=()=>{if(!confirm('¿Borrar esta nota?'))return;c.notes=c.notes.filter(n=>n.id!==b.dataset.nd);save();cmFicha(B)});
   }
 }
