@@ -10,6 +10,10 @@ const cmPrio=c=>CM_PRIO.find(x=>x[0]===(c&&c.prio))||CM_PRIO[1];
 const cmPrioTag=(c,attr='')=>{const P=cmPrio(c);return `<span class="cm-prio p-${P[0]}" ${attr} title="${P[3]}">${P[1]} ${P[2]}</span>`};
 const cmPrioRank=c=>CM_PRIO.indexOf(cmPrio(c));
 const cmUrl=u=>/^https?:\/\//i.test(u)?u:'https://'+String(u).trim();
+const CM_RST=[['Por proponer','#8b5cf6'],['Propuesta','#f59e0b'],['Aceptada','#22c55e'],['No aceptada','#94a3b8']];
+const cmRColor=s=>(CM_RST.find(x=>x[0]===s)||CM_RST[0])[1];
+function cmMicBind(ta,btn,hint){btn.onclick=()=>{if(!VSR){toast('Toca el campo y usa el 🎤 del teclado para dictar');ta.focus();return}mdDictate(ta,btn)};
+  new MutationObserver(()=>{const on=btn.classList.contains('rec');$('span',btn).textContent=on?'Detener':'Grabar';if(hint)hint.hidden=!on}).observe(btn,{attributes:true,attributeFilter:['class']})}
 const CM=()=>{const s=state.cm=state.cm||{};if(!Array.isArray(s.clients))s.clients=[];if(!Array.isArray(s.posts))s.posts=[];if(!Array.isArray(s.team))s.team=['Diseñador(a)','Yo'];return s};
 const cmClient=id=>CM().clients.find(c=>c.id===id)||{id,name:'Cliente',color:'#94a3b8',plan:{},nets:{}};
 const cmStColor=s=>(CM_ST.find(x=>x[0]===s)||CM_ST[0])[1];
@@ -229,7 +233,7 @@ function cmFicha(B){
       <div style="flex:1;min-width:0"><h2>${esc(c.name)}${c.active===false?' <small class="muted">(en pausa)</small>':''} ${cmPrioTag(c,'id="cmPrT" role="button"')}</h2><div class="small muted">${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,l])=>`${l} ${esc(c.nets[k].startsWith('@')||c.nets[k].startsWith('http')?c.nets[k]:'@'+c.nets[k])}`).join(' · ')||'Sin redes registradas'}</div>${c.web?`<a class="cm-web" href="${esc(cmUrl(c.web))}" target="_blank" rel="noopener">🌐 ${esc(c.web.replace(/^https?:\/\/(www\.)?/,''))}</a>`:`<button class="cm-web add" data-addweb type="button">🌐 ＋ Agregar página web</button>`}</div>
       <button class="btn sm" id="cmEd">${ic('edit')} Editar</button></div>
     ${c.desc?`<div class="cm-about" style="--cc:${c.color}">${esc(c.desc).replace(/\n/g,'<br>')}</div>`:`<button class="cm-about empty" id="cmAddDs">＋ Agrega una descripción de la marca para saber de qué se trata</button>`}
-    <div class="seg cm-ft">${[['contenido','📅 Contenido'],['marca','🎨 Su marca'],['datos','📇 Datos'],['notas','📝 Notas']].map(([k,l])=>`<button data-ft="${k}" class="${ft===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="seg cm-ft">${[['contenido','📅 Contenido'],['marca','🎨 Su marca'],['reco','💡 Recomendaciones'],['datos','📇 Datos'],['notas','📝 Notas']].map(([k,l])=>`<button data-ft="${k}" class="${ft===k?'on':''}">${l}</button>`).join('')}</div>
     <div id="cmFB"></div>`;
   $('#cmBack').onclick=()=>{ui.cmClient=null;RENDER.clientes()};
   $$('[data-addweb]',B).forEach(b=>b.onclick=()=>{const v=prompt('Página web de '+c.name+':',c.web||'');if(v===null)return;c.web=v.trim().replace(/\/+$/,'');c.upd=Date.now();save();toast(c.web?'🌐 Página web guardada':'Página web quitada');cmFicha(B)});
@@ -260,6 +264,26 @@ function cmFicha(B){
       ${row('🔐 Accesos',esc(c.access||''))}<p class="small muted" style="margin:10px 0 0">Por seguridad, DanniOS no guarda contraseñas: anota solo <b>dónde</b> están (por ejemplo, "en mi gestor de contraseñas" o "Meta Business Suite").</p>
       <button class="btn sm" id="cmEd3" style="margin-top:10px">${ic('edit')} Editar datos</button></div>`;
     $('#cmEd3').onclick=()=>cmEditClient(c.id);
+  }else if(ft==='reco'){
+    const R=(c.recos||[]).slice().sort((a,b)=>CM_RST.findIndex(x=>x[0]===a.status)-CM_RST.findIndex(x=>x[0]===b.status)||b.date.localeCompare(a.date)),pend=R.filter(r=>r.status==='Por proponer');
+    F_.innerHTML=`<div class="panel"><div class="small muted" style="margin-bottom:10px">Ideas y sugerencias para mejorar sus redes y su marca: horarios, formatos, campañas, cosas que deberían cambiar… Anótalas aquí y lleva el registro de cuáles le propusiste y cuáles aceptó.</div>
+      <div class="cm-nn"><input type="date" id="cmRD" value="${today()}"><textarea id="cmRT" rows="3" placeholder="Escribe o graba con 🎙️. Ej: Publicar los reels a las 7 p. m., que es cuando más interactúa su público."></textarea><div class="cm-nb"><button class="btn sm cm-mic" id="cmRM" type="button">${ic('mic')} <span>Grabar</span></button><button class="btn sm primary" id="cmRA">Guardar</button></div></div>
+      <div class="small muted cm-nhint" id="cmRH" hidden>🎙️ Te escucho… Toca <b>Detener</b> cuando termines, revisa el texto y pulsa <b>Guardar</b>.</div>
+      ${R.length?`<div class="cm-rsum">${CM_RST.map(([k,col])=>{const n=R.filter(r=>r.status===k).length;return n?`<span style="--sc:${col}">${n} ${k.toLowerCase()}</span>`:''}).join('')}${pend.length?`<button class="btn sm" id="cmRCp">💬 Copiar las ${pend.length} por proponer</button>`:''}</div>`:''}
+      ${R.map(r=>`<div class="cm-reco"><div class="cm-rh"><small>${fmtLong(r.date)}</small><button class="cm-st" data-rst="${r.id}" style="--sc:${cmRColor(r.status)}" title="Toca para cambiar el estado">${esc(r.status)}</button></div>
+        <div>${esc(r.text).replace(/\n/g,'<br>')}</div>${r.answer?`<div class="cm-rans">💬 ${esc(r.answer)}</div>`:''}
+        <div class="cm-rb"><button class="link" data-rans="${r.id}">${r.answer?'Editar':'Anotar'} respuesta del cliente</button> · <button class="link" data-red="${r.id}">Editar</button> · <button class="link" data-rdel="${r.id}">Borrar</button></div></div>`).join('')||'<div class="small muted" style="margin-top:10px">Aún no hay recomendaciones para este cliente.</div>'}</div>`;
+    cmMicBind($('#cmRT'),$('#cmRM'),$('#cmRH'));
+    const get=id=>(c.recos||[]).find(r=>r.id===id);
+    $('#cmRA').onclick=()=>{if(typeof mdRecog!=='undefined'&&mdRecog)mdRecog.stop();const t=val('cmRT');if(!t)return toast('Escribe o graba la recomendación primero','bad');
+      c.recos=c.recos||[];c.recos.push({id:uid(),date:val('cmRD')||today(),text:t,status:'Por proponer',answer:''});c.upd=Date.now();save();toast('💡 Recomendación guardada');cmFicha(B)};
+    $$('[data-rst]',F_).forEach(b=>b.onclick=()=>{const r=get(b.dataset.rst),i=CM_RST.findIndex(x=>x[0]===r.status);r.status=CM_RST[(i+1)%CM_RST.length][0];if(r.status==='Propuesta')r.sent=today();c.upd=Date.now();save();cmFicha(B)});
+    $$('[data-rans]',F_).forEach(b=>b.onclick=()=>{const r=get(b.dataset.rans),v=prompt('¿Qué respondió el cliente?',r.answer||'');if(v===null)return;r.answer=v.trim();c.upd=Date.now();save();cmFicha(B)});
+    $$('[data-red]',F_).forEach(b=>b.onclick=()=>{const r=get(b.dataset.red),v=prompt('Editar recomendación:',r.text);if(v===null||!v.trim())return;r.text=v.trim();c.upd=Date.now();save();cmFicha(B)});
+    $$('[data-rdel]',F_).forEach(b=>b.onclick=()=>{if(!confirm('¿Borrar esta recomendación?'))return;c.recos=c.recos.filter(r=>r.id!==b.dataset.rdel);save();cmFicha(B)});
+    if($('#cmRCp'))$('#cmRCp').onclick=async()=>{const txt=`Hola${c.contact?' '+c.contact.split(' ')[0]:''} 👋 Te comparto algunas recomendaciones para ${c.name}:\n\n`+pend.map((r,i)=>`${i+1}. ${r.text}`).join('\n\n')+`\n\n¿Qué te parecen? Quedo atenta 🙌`;
+      try{await navigator.clipboard.writeText(txt)}catch(_){prompt('Copia este mensaje:',txt)}
+      if(confirm('📋 Copiado. Pégalo en WhatsApp o en un correo.\n\n¿Las marco como "Propuesta"?')){pend.forEach(r=>{r.status='Propuesta';r.sent=today()});c.upd=Date.now();save();cmFicha(B)}};
   }else{
     const N=(c.notes||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
     F_.innerHTML=`<div class="panel"><div class="cm-nn"><input type="date" id="cmND" value="${today()}"><textarea id="cmNT" rows="3" placeholder="Escribe o graba con 🎙️: reunión, lo que pidió el cliente, ideas para su cuenta…"></textarea><div class="cm-nb"><button class="btn sm cm-mic" id="cmNM" type="button">${ic('mic')} <span>Grabar</span></button><button class="btn sm primary" id="cmNA">Guardar nota</button></div></div>
