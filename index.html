@@ -1326,6 +1326,31 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .cm-about.empty{display:block;width:100%;text-align:left;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;border-style:dashed;background:var(--card)}
 
 .cm-web{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:#7c3aed;text-decoration:none;word-break:break-all}
+
+.cm-stb{text-align:left;cursor:pointer;font:inherit;color:var(--text)}.cm-stb:hover{border-color:var(--line2)}
+.cm-view{display:flex;max-width:420px;margin-bottom:12px}
+.cm-fbar{margin-bottom:6px}
+.cm-frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cm-q{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:0 12px}
+.cm-q svg{width:16px;height:16px;opacity:.55;flex:none}.cm-q input{border:0!important;background:transparent!important;padding:9px 0!important;flex:1;min-width:0;box-shadow:none!important;outline:none}
+.cm-sort{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.cm-sort select{padding:8px 10px}
+#cmFT.on{border-color:#8b5cf6;color:#7c3aed}
+.cm-fmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.cm-fmore[hidden]{display:none}.cm-fmore .field{margin:0}
+.cm-letter{grid-column:1/-1;font-family:var(--serif);font-size:18px;color:var(--muted);margin:6px 2px -4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.cm-erow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cm-erow .cm-fl{flex:1;min-width:0}
+.cm-eg.late{border-color:color-mix(in srgb,#ef4444 40%,var(--line))}.cm-eg.late h3{color:#b91c1c}
+.cm-ent{border-top:1px solid var(--line);padding-top:8px}.cm-ent:first-of-type{border-top:0;padding-top:0}.cm-ent .cm-row{border-top:0;padding-top:4px}
+.cm-eh{display:flex;align-items:center;gap:8px;padding-left:12px}.cm-eh:empty{display:none}.cm-eh b{font-size:13px;color:var(--cc)}
+.cm-next b.neg{color:#dc2626}
+@media (max-width:700px){
+  .cm-view{max-width:none}.cm-view button{flex:1;font-size:13px}
+  .cm-q{min-width:0;flex:1 1 100%}.cm-sort{flex:1}.cm-sort select{flex:1;min-width:0}
+  .cm-fmore{grid-template-columns:minmax(0,1fr)}
+  .cm-sort{min-width:0}.cm-sort select{width:auto;min-width:0}#cmFT{flex:none}
+  .cm-erow .cm-sort{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -5332,36 +5357,102 @@ RENDER.clientes=function(){
 };
 
 /* ---------- tablero ---------- */
+const cmAZ=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'es',{sensitivity:'base'});
+const cmActive=()=>CM().clients.filter(c=>c.active!==false).sort(cmAZ);
+const cmNextOf=(cid,t=today())=>CM().posts.filter(p=>p.client===cid&&!cmDone(p)&&p.date).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
+const CM_SORTS=[['az','🔤 A – Z'],['prio','🔴 Urgencia'],['next','📅 Entrega más cercana'],['late','⚠️ Más atrasados'],['apr','⏳ Más por aprobar'],['prog','📉 Menos avance del mes']];
+const CM_STF=[['','Todos'],['late','⚠️ Con atrasadas'],['apr','⏳ Por aprobar'],['adj','✎ En ajustes'],['week','📅 Entregan esta semana'],['ok','✓ Al día']];
+const CM_RANGES=[['late','⚠️ Atrasadas'],['today','Hoy'],['week','Próximos 7 días'],['15','Próximos 15 días'],['month','Este mes'],['all','Todo lo pendiente']];
+function cmFiltersActive(){return ['cmPrioF','cmStF','cmNetF','cmWhoF','cmQ'].filter(k=>ui[k]).length}
+function cmFilterBar(B,mode){
+  const act=cmActive(),who=[...new Set(CM().clients.map(c=>c.designer).concat(CM().posts.map(p=>p.who)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')),pf=ui.cmPrioF||'',n=cmFiltersActive(),open=ui.cmFOpen;
+  return `<div class="cm-fbar">
+    <div class="cm-frow"><label class="cm-q">${ic('search')}<input type="search" id="cmQ" value="${esc(ui.cmQ||'')}" placeholder="${mode==='ent'?'Buscar cliente, tema o copy…':'Buscar cliente…'}"></label>
+      ${mode==='ent'?'':`<label class="cm-sort"><span>Ordenar</span><select id="cmSort">${opts(CM_SORTS,ui.cmSort||'az')}</select></label>`}
+      <button class="btn sm ${open||n?'on':''}" id="cmFT">⚙︎ Filtros${n?` <b class="cm-n">${n}</b>`:''}</button></div>
+    <div class="pd-chips cm-fl"><button class="chip ${!pf?'on':''}" data-pf="">Todas las urgencias</button>${CM_PRIO.map(([k,e,l])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${e} ${l} (${act.filter(c=>cmPrio(c)[0]===k).length})</button>`).join('')}</div>
+    <div class="cm-fmore" ${open?'':'hidden'}>
+      ${mode==='ent'?'':`<label class="field">Estado<select id="cmStF">${opts(CM_STF,ui.cmStF||'')}</select></label>`}
+      <label class="field">Red social<select id="cmNetF"><option value="">Todas</option>${opts(CM_NETS.map(([k,l])=>[k,l]),ui.cmNetF||'')}</select></label>
+      <label class="field">Quién diseña<select id="cmWhoF"><option value="">Todos</option>${opts(who,ui.cmWhoF||'')}</select></label>
+      ${n?'<button class="btn sm" id="cmFClr">✕ Quitar filtros</button>':''}
+    </div></div>`;
+}
+function cmBindFilters(B,re){
+  const q=$('#cmQ',B);let qt;q.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{ui.cmQ=q.value.trim();const pos=q.selectionStart;re();const n=$('#cmQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)};
+  if($('#cmSort',B))$('#cmSort',B).onchange=e=>{ui.cmSort=e.target.value;saveUI();re()};
+  ['cmStF','cmNetF','cmWhoF'].forEach(k=>{const e=$('#'+k,B);if(e)e.onchange=()=>{ui[k]=e.value;saveUI();re()}});
+  $('#cmFT',B).onclick=()=>{ui.cmFOpen=!ui.cmFOpen;re()};
+  if($('#cmFClr',B))$('#cmFClr',B).onclick=()=>{['cmPrioF','cmStF','cmNetF','cmWhoF','cmQ'].forEach(k=>ui[k]='');saveUI();re()};
+  $$('[data-pf]',B).forEach(b=>b.onclick=()=>{ui.cmPrioF=b.dataset.pf;saveUI();re()});
+}
 function cmBoard(B){
-  const pf=ui.cmPrioF||'',act=CM().clients.filter(c=>c.active!==false),C=act.filter(c=>!pf||cmPrio(c)[0]===pf).sort((a,b)=>cmPrioRank(a)-cmPrioRank(b)||a.name.localeCompare(b.name)),mk=cmMonth(),t=today(),off=CM().clients.filter(c=>c.active===false);
   if(!CM().clients.length){B.innerHTML=`<div class="panel cm-empty"><div style="font-size:40px">📱</div><h3>Aquí vas a manejar las redes de tus clientes</h3>
     <p class="muted">Crea cada cliente con su plan del mes y sus redes. Después planeas sus publicaciones, las mandas a aprobar y llevas todo al día.<br>Si ya tienes tus clientes o tu parrilla en Excel, impórtalos.</p>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="cmE1">＋ Crear mi primer cliente</button><button class="btn" id="cmE2">${ic('upload')} Importar desde Excel</button></div></div>`;
     $('#cmE1').onclick=()=>cmEditClient();$('#cmE2').onclick=cmImportPick;return}
-  const all=CM().posts.filter(p=>(p.date||'').startsWith(mk)),wk=addDays(t,6);
+  const view=ui.cmView||'cards',t=today(),wk=addDays(t,6),mk=cmMonth(),late=CM().posts.filter(cmLate).length,apr=CM().posts.filter(p=>p.status==='Para aprobar').length;
   B.innerHTML=`<div class="cm-sum">
-      <div class="md-st"><b>${C.length}</b><small>clientes activos</small></div>
-      <div class="md-st"><b>${CM().posts.filter(p=>p.date>=t&&p.date<=wk).length}</b><small>publicaciones esta semana</small></div>
-      <div class="md-st"><b class="${CM().posts.filter(p=>p.status==='Para aprobar').length?'warn':''}">${CM().posts.filter(p=>p.status==='Para aprobar').length}</b><small>esperando aprobación</small></div>
-      <div class="md-st"><b class="${CM().posts.filter(cmLate).length?'neg':''}">${CM().posts.filter(cmLate).length}</b><small>atrasadas</small></div>
+      <button class="md-st cm-stb" data-quick="all"><b>${cmActive().length}</b><small>clientes activos</small></button>
+      <button class="md-st cm-stb" data-quick="week"><b>${CM().posts.filter(p=>p.date>=t&&p.date<=wk&&!cmDone(p)).length}</b><small>por entregar esta semana</small></button>
+      <button class="md-st cm-stb" data-quick="apr"><b class="${apr?'warn':''}">${apr}</b><small>esperando aprobación</small></button>
+      <button class="md-st cm-stb" data-quick="late"><b class="${late?'neg':''}">${late}</b><small>atrasadas</small></button>
     </div>
-    <div class="cm-mh"><button class="btn icon sm" data-mm="-1">‹</button><b>${cap(parseISO(mk+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}))}</b><button class="btn icon sm" data-mm="1">›</button><span class="small muted">· avance del mes de cada cliente</span></div>
-    <div class="pd-chips cm-fl"><button class="chip ${!pf?'on':''}" data-pf="">Todas (${act.length})</button>${CM_PRIO.map(([k,e,l])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${e} ${l} (${act.filter(c=>cmPrio(c)[0]===k).length})</button>`).join('')}</div>
-    ${!C.length?'<div class="small muted" style="margin:6px 2px 12px">No hay clientes con esta prioridad.</div>':''}
-    <div class="cm-grid">${C.map(c=>{const P=cmPostsOf(c.id,mk),done=P.filter(cmDone).length,tot=cmPlanTotal(c)||P.length,late=P.filter(cmLate).length,ap=CM().posts.filter(p=>p.client===c.id&&p.status==='Para aprobar').length,
-      nx=CM().posts.filter(p=>p.client===c.id&&p.date>=t&&p.status!=='Publicado').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0],pct=tot?Math.min(100,Math.round(done/tot*100)):0;
-      return `<button class="cm-card" data-cl="${c.id}" style="--cc:${c.color}">
-        <div class="cm-ch"><span class="cm-av">${esc((c.name||'?').trim().charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><small>${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,,s])=>s).join(' · ')||'Sin redes'}</small></div>${cmPrioTag(c,`data-cpr="${c.id}"`)}</div>
+    <div class="seg cm-view"><button data-vw="cards" class="${view==='cards'?'on':''}">🗂️ Por cliente</button><button data-vw="ent" class="${view==='ent'?'on':''}">📦 Entregas por fecha</button></div>
+    <div id="cmVB"></div>`;
+  $$('[data-vw]',B).forEach(b=>b.onclick=()=>{ui.cmView=b.dataset.vw;saveUI();cmBoard(B)});
+  $$('[data-quick]',B).forEach(b=>b.onclick=()=>{const k=b.dataset.quick;['cmPrioF','cmStF','cmNetF','cmWhoF','cmQ'].forEach(x=>ui[x]='');
+    if(k==='all'){ui.cmView='cards';ui.cmSort='az'}else if(k==='apr'){ui.cmView='cards';ui.cmStF='apr';ui.cmSort='apr'}else{ui.cmView='ent';ui.cmRange=k==='late'?'late':'week'}saveUI();cmBoard(B)});
+  const V=$('#cmVB',B);(view==='ent'?cmEntregas:cmCards)(V);
+}
+function cmCards(V){
+  const re=()=>cmCards(V),t=today(),wk=addDays(t,6),mk=cmMonth(),q=mdNorm(ui.cmQ||''),pf=ui.cmPrioF||'',st=ui.cmStF||'',nf=ui.cmNetF||'',wf=ui.cmWhoF||'',sort=ui.cmSort||'az';
+  const info=c=>{const P=cmPostsOf(c.id,mk),done=P.filter(cmDone).length,tot=cmPlanTotal(c)||P.length,all=CM().posts.filter(p=>p.client===c.id);
+    return {P,done,tot,pct:tot?Math.min(100,Math.round(done/tot*100)):0,late:all.filter(cmLate).length,ap:all.filter(p=>p.status==='Para aprobar').length,adj:all.filter(p=>p.status==='Ajustes').length,
+      week:all.filter(p=>p.date>=t&&p.date<=wk&&!cmDone(p)).length,nx:cmNextOf(c.id)}};
+  let C=cmActive().map(c=>({c,i:info(c)}));
+  C=C.filter(({c,i})=>(!pf||cmPrio(c)[0]===pf)&&(!q||mdNorm(c.name+' '+(c.desc||'')).includes(q))&&(!nf||(c.nets||{})[nf])&&(!wf||c.designer===wf||CM().posts.some(p=>p.client===c.id&&p.who===wf))&&
+    (!st||(st==='late'?i.late:st==='apr'?i.ap:st==='adj'?i.adj:st==='week'?i.week:!i.late&&!i.ap&&!i.adj)));
+  const nxk=i=>i.nx?i.nx.date+(i.nx.time||'99'):'9999';
+  C.sort((a,b)=>sort==='prio'?cmPrioRank(a.c)-cmPrioRank(b.c)||cmAZ(a.c,b.c):sort==='next'?nxk(a.i).localeCompare(nxk(b.i))||cmAZ(a.c,b.c):sort==='late'?b.i.late-a.i.late||cmPrioRank(a.c)-cmPrioRank(b.c)||cmAZ(a.c,b.c):sort==='apr'?b.i.ap-a.i.ap||cmAZ(a.c,b.c):sort==='prog'?a.i.pct-b.i.pct||cmAZ(a.c,b.c):cmAZ(a.c,b.c));
+  const off=CM().clients.filter(c=>c.active===false).sort(cmAZ);
+  let lastL='';
+  V.innerHTML=cmFilterBar(V,'cards')+`
+    <div class="cm-mh"><button class="btn icon sm" data-mm="-1">‹</button><b>${cap(parseISO(mk+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}))}</b><button class="btn icon sm" data-mm="1">›</button><span class="small muted">· ${C.length} de ${cmActive().length} clientes</span></div>
+    ${!C.length?'<div class="panel small muted">Ningún cliente coincide con estos filtros.</div>':''}
+    <div class="cm-grid">${C.map(({c,i})=>{const L=(c.name||'?').trim().charAt(0).toUpperCase(),hdr=sort==='az'&&L!==lastL?`<div class="cm-letter">${esc(L)}</div>`:'';lastL=L;const nx=i.nx;
+      return hdr+`<button class="cm-card" data-cl="${c.id}" style="--cc:${c.color}">
+        <div class="cm-ch"><span class="cm-av">${esc(L)}</span><div style="flex:1;min-width:0"><b>${esc(c.name)}</b><small>${CM_NETS.filter(([k])=>(c.nets||{})[k]).map(([k,,s])=>s).join(' · ')||'Sin redes'}</small></div>${cmPrioTag(c,`data-cpr="${c.id}"`)}</div>
         ${c.desc?`<div class="cm-desc">${esc(c.desc)}</div>`:''}
-        <div class="cm-prog"><div><i style="width:${pct}%"></i></div><span>${done}/${tot||0}</span></div>
-        <div class="cm-tags">${ap?`<span class="cm-tag amb">⏳ ${ap} por aprobar</span>`:''}${late?`<span class="cm-tag red">⚠️ ${late} atrasada${late>1?'s':''}</span>`:''}${!ap&&!late?'<span class="cm-tag ok">Al día ✓</span>':''}</div>
-        <div class="cm-next small">${nx?`Próxima: <b>${fmtDayShort(nx.date)}${nx.time?' · '+fmtTime(nx.time):''}</b> · ${esc(nx.format||'')}${nx.status!=='Programado'?` <i style="color:${cmStColor(nx.status)}">(${esc(nx.status)})</i>`:''}`:'<span class="muted">Sin publicaciones próximas</span>'}</div>
+        <div class="cm-prog"><div><i style="width:${i.pct}%"></i></div><span>${i.done}/${i.tot||0}</span></div>
+        <div class="cm-tags">${i.ap?`<span class="cm-tag amb">⏳ ${i.ap} por aprobar</span>`:''}${i.adj?`<span class="cm-tag amb">✎ ${i.adj} en ajustes</span>`:''}${i.late?`<span class="cm-tag red">⚠️ ${i.late} atrasada${i.late>1?'s':''}</span>`:''}${!i.ap&&!i.late&&!i.adj?'<span class="cm-tag ok">Al día ✓</span>':''}</div>
+        <div class="cm-next small">${nx?`Próxima entrega: <b class="${nx.date<t?'neg':''}">${nx.date===t?'Hoy':fmtDayShort(nx.date)}${nx.time?' · '+fmtTime(nx.time):''}</b> · ${esc(nx.format||'')} <i style="color:${cmStColor(nx.status)}">(${esc(nx.status)})</i>`:'<span class="muted">Sin entregas pendientes</span>'}</div>
       </button>`}).join('')}</div>
     ${off.length?`<details class="cm-off"><summary>${off.length} cliente${off.length>1?'s':''} en pausa</summary>${off.map(c=>`<button class="link" data-cl="${c.id}">${esc(c.name)}</button>`).join(' · ')}</details>`:''}`;
-  $$('[data-cl]',B).forEach(b=>b.onclick=()=>{ui.cmClient=b.dataset.cl;ui.cmFt='contenido';RENDER.clientes()});
-  $$('[data-pf]',B).forEach(b=>b.onclick=()=>{ui.cmPrioF=b.dataset.pf;saveUI();cmBoard(B)});
-  $$('[data-cpr]',B).forEach(b=>b.onclick=e=>{e.stopPropagation();cmPrioPick(b.dataset.cpr,()=>cmBoard(B))});
-  $$('[data-mm]',B).forEach(b=>b.onclick=()=>{const d=parseISO(mk+'-01');d.setMonth(d.getMonth()+ +b.dataset.mm);ui.cmMonth=iso(d).slice(0,7);cmBoard(B)});
+  cmBindFilters(V,re);
+  $$('[data-cl]',V).forEach(b=>b.onclick=()=>{ui.cmClient=b.dataset.cl;ui.cmFt='contenido';RENDER.clientes()});
+  $$('[data-cpr]',V).forEach(b=>b.onclick=e=>{e.stopPropagation();cmPrioPick(b.dataset.cpr,re)});
+  $$('[data-mm]',V).forEach(b=>b.onclick=()=>{const d=parseISO(mk+'-01');d.setMonth(d.getMonth()+ +b.dataset.mm);ui.cmMonth=iso(d).slice(0,7);re()});
+}
+function cmEntregas(V){
+  const re=()=>cmEntregas(V),t=today(),rg=ui.cmRange||'week',q=mdNorm(ui.cmQ||''),pf=ui.cmPrioF||'',nf=ui.cmNetF||'',wf=ui.cmWhoF||'',grp=ui.cmGroup||'date';
+  const end=rg==='today'?t:rg==='week'?addDays(t,6):rg==='15'?addDays(t,14):rg==='month'?iso(new Date(parseISO(t).getFullYear(),parseISO(t).getMonth()+1,0)):'9999';
+  const act=new Set(cmActive().map(c=>c.id));
+  let P=CM().posts.filter(p=>act.has(p.client)&&!cmDone(p)&&p.date&&(rg==='late'?p.date<t:(rg==='all'||p.date>=t||cmLate(p))&&p.date<=end));
+  P=P.filter(p=>{const c=cmClient(p.client);return (!pf||cmPrio(c)[0]===pf)&&(!nf||(p.nets||[]).includes(nf))&&(!wf||p.who===wf)&&(!q||mdNorm([c.name,p.title,p.copy,p.format,p.pillar].join(' ')).includes(q))});
+  P.sort((a,b)=>grp==='prio'?cmPrioRank(cmClient(a.client))-cmPrioRank(cmClient(b.client))||(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')):grp==='client'?cmAZ(cmClient(a.client),cmClient(b.client))||(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')):(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'))||cmPrioRank(cmClient(a.client))-cmPrioRank(cmClient(b.client)));
+  const gk=p=>grp==='prio'?cmPrio(cmClient(p.client))[0]:grp==='client'?p.client:(p.date<t?'late':p.date),
+    gl=k=>grp==='prio'?(x=>`${x[1]} Prioridad ${x[2].toLowerCase()}`)(CM_PRIO.find(x=>x[0]===k)):grp==='client'?esc(cmClient(k).name):k==='late'?'⚠️ Atrasadas':k===t?'Hoy':k===addDays(t,1)?'Mañana':cap(fmtDayShort(k));
+  const G=[];P.forEach(p=>{const k=gk(p);let g=G.find(x=>x.k===k);if(!g)G.push(g={k,L:[]});g.L.push(p)});
+  V.innerHTML=cmFilterBar(V,'ent')+`
+    <div class="cm-erow"><div class="pd-chips cm-fl">${CM_RANGES.map(([k,l])=>`<button class="chip ${rg===k?'on':''}" data-rg="${k}">${l}</button>`).join('')}</div>
+      <label class="cm-sort"><span>Agrupar</span><select id="cmGrp">${opts([['date','Por fecha'],['prio','Por urgencia'],['client','Por cliente (A – Z)']],grp)}</select></label></div>
+    <div class="small muted" style="margin:0 2px 10px">${P.length} ${P.length===1?'entrega pendiente':'entregas pendientes'} · no incluye lo ya programado o publicado</div>
+    ${G.length?G.map(g=>`<div class="panel cm-eg ${g.k==='late'?'late':''}"><h3 class="md-h3">${gl(g.k)} <span class="small muted">· ${g.L.length}</span></h3>${g.L.map(p=>{const c=cmClient(p.client);return `<div class="cm-ent" style="--cc:${c.color}"><div class="cm-eh">${grp==='prio'?'':cmPrioTag(c)}${grp==='client'?'':`<b>${esc(c.name)}</b>`}</div>${cmRow(p,false)}</div>`}).join('')}</div>`).join(''):'<div class="panel cm-empty"><div style="font-size:34px">🎉</div><h3>No hay entregas pendientes aquí</h3><p class="muted">Cambia el rango de fechas o los filtros para ver más.</p></div>'}`;
+  cmBindFilters(V,re);
+  $$('[data-rg]',V).forEach(b=>b.onclick=()=>{ui.cmRange=b.dataset.rg;saveUI();re()});
+  $('#cmGrp',V).onchange=e=>{ui.cmGroup=e.target.value;saveUI();re()};
+  cmBindRows(V,re);
 }
 
 /* ---------- fila de publicación ---------- */
@@ -5383,7 +5474,7 @@ function cmSetStatus(p,s){p.status=s;p.upd=Date.now();if(s==='Para aprobar')p.se
 /* ---------- calendario (semana) ---------- */
 function cmCal(B){
   const t=today(),base=ui.cmWeek||addDays(t,-((parseISO(t).getDay()+6)%7)),days=[...Array(7)].map((_,i)=>addDays(base,i)),f=ui.cmFilter||'';
-  const C=CM().clients.filter(c=>c.active!==false),P=CM().posts.filter(p=>p.date>=days[0]&&p.date<=days[6]&&(!f||p.client===f));
+  const C=cmActive(),P=CM().posts.filter(p=>p.date>=days[0]&&p.date<=days[6]&&(!f||p.client===f));
   B.innerHTML=`<div class="cm-mh"><button class="btn icon sm" data-wk="-7">‹</button><b>Semana del ${fmtShort(days[0])} al ${fmtShort(days[6])}</b><button class="btn icon sm" data-wk="7">›</button>${base!==addDays(t,-((parseISO(t).getDay()+6)%7))?'<button class="btn sm" data-wk="0">Esta semana</button>':''}</div>
     <div class="pd-chips cm-fl"><button class="chip ${!f?'on':''}" data-cf="">Todos</button>${C.map(c=>`<button class="chip ${f===c.id?'on':''}" data-cf="${c.id}" style="--cc:${c.color}"><i class="dot" style="--c:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>
     <div class="cm-week">${days.map(d=>{const L=P.filter(p=>p.date===d).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
@@ -5402,7 +5493,7 @@ function cmApprovalText(c,L){
 function cmApr(B){
   const P=CM().posts.filter(p=>p.status==='Para aprobar'),A=CM().posts.filter(p=>p.status==='Ajustes'),by={};P.forEach(p=>(by[p.client]=by[p.client]||[]).push(p));
   B.innerHTML=`${!P.length&&!A.length?'<div class="panel cm-empty"><div style="font-size:36px">🎉</div><h3>No hay nada esperando aprobación</h3><p class="muted">Cuando pases una publicación a "Para aprobar", aparece aquí agrupada por cliente, lista para enviar por WhatsApp o correo.</p></div>':''}
-    ${Object.entries(by).sort((a,b)=>cmPrioRank(cmClient(a[0]))-cmPrioRank(cmClient(b[0]))).map(([cid,L])=>{const c=cmClient(cid),days=Math.max(...L.map(p=>p.sentAt?daysBetween(p.sentAt,today()):0));L.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    ${Object.entries(by).sort((a,b)=>cmPrioRank(cmClient(a[0]))-cmPrioRank(cmClient(b[0]))||cmAZ(cmClient(a[0]),cmClient(b[0]))).map(([cid,L])=>{const c=cmClient(cid),days=Math.max(...L.map(p=>p.sentAt?daysBetween(p.sentAt,today()):0));L.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       return `<div class="panel cm-ap" style="--cc:${c.color}"><div class="cm-aph"><span class="cm-av">${esc(c.name.charAt(0).toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(c.name)}</b> ${cmPrioTag(c)}<small class="muted" style="display:block">${L.length} para aprobar${days>=2?` · <span style="color:#dc2626">enviadas hace ${days} días</span>`:''}</small></div></div>
         <div class="cm-apb"><button class="btn sm" data-wa="${cid}">💬 Copiar para WhatsApp</button>${c.email?`<button class="btn sm" data-ml="${cid}">✉️ Enviar por correo</button>`:''}${c.phone?`<a class="btn sm" target="_blank" rel="noopener" data-wl="${cid}" href="#">Abrir WhatsApp</a>`:''}</div>
         ${L.map(p=>`<div class="cm-apr">${cmRow(p,false)}<div class="cm-apk"><button class="btn sm primary" data-ok="${p.id}">✓ Aprobó</button><button class="btn sm" data-chg="${p.id}">✎ Pidió cambios</button></div></div>`).join('')}</div>`}).join('')}
@@ -5533,7 +5624,7 @@ function cmEditClient(id,focus){
   },true);
 }
 function cmEditPost(id,pre={}){
-  const C=CM().clients.filter(c=>c.active!==false||c.id===pre.client);
+  const C=CM().clients.filter(c=>c.active!==false||c.id===pre.client).sort(cmAZ);
   if(!C.length)return toast('Primero crea un cliente','bad');
   const isNew=!id,p=isNew?{client:pre.client||(C.length===1?C[0].id:''),date:pre.date||today(),time:'',nets:[],format:'Post',status:'Idea',title:'',pillar:'',copy:'',hashtags:'',link:'',who:'',feedback:''}:CM().posts.find(x=>x.id===id);
   if(!p)return;let nets=(p.nets||[]).slice();
@@ -5579,7 +5670,7 @@ function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(xlsxP)
 const CM_COLS=['Cliente','Fecha','Hora','Redes','Formato','Estado','Pilar','Tema','Copy','Hashtags','Enlace diseño','Diseña','Comentarios','ID'];
 const CM_CCOLS=['Cliente','Descripción','Página web','Prioridad','Instagram','Facebook','TikTok','Posts al mes','Reels al mes','TikToks al mes','Historias al mes','Contacto','WhatsApp','Correo','Diseña','Tono de voz','Colores','Tipografías','Hashtags','Pilares','En pausa'];
 function cmExcelMenu(){
-  const C=CM().clients,mk=cmMonth();
+  const C=CM().clients.slice().sort(cmAZ),mk=cmMonth();
   openModal('Excel',`
     <div class="subhead" style="margin-top:0">⬇️ Descargar a Excel</div>
     <div class="grid2"><label class="field">Cliente<select id="xC"><option value="">Todos los clientes</option>${opts(C.map(c=>[c.id,c.name]),ui.cmClient||'')}</select></label>

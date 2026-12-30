@@ -1326,6 +1326,31 @@ h2,h3,.panel-head h3{font-weight:600;letter-spacing:-.005em}
 .cm-about.empty{display:block;width:100%;text-align:left;cursor:pointer;color:var(--muted);font:inherit;font-size:14px;border-style:dashed;background:var(--card)}
 
 .cm-web{display:inline-block;margin-top:3px;font-size:13px;font-weight:600;color:#7c3aed;text-decoration:none;word-break:break-all}
+
+.cm-stb{text-align:left;cursor:pointer;font:inherit;color:var(--text)}.cm-stb:hover{border-color:var(--line2)}
+.cm-view{display:flex;max-width:420px;margin-bottom:12px}
+.cm-fbar{margin-bottom:6px}
+.cm-frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cm-q{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:0 12px}
+.cm-q svg{width:16px;height:16px;opacity:.55;flex:none}.cm-q input{border:0!important;background:transparent!important;padding:9px 0!important;flex:1;min-width:0;box-shadow:none!important;outline:none}
+.cm-sort{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.cm-sort select{padding:8px 10px}
+#cmFT.on{border-color:#8b5cf6;color:#7c3aed}
+.cm-fmore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.cm-fmore[hidden]{display:none}.cm-fmore .field{margin:0}
+.cm-letter{grid-column:1/-1;font-family:var(--serif);font-size:18px;color:var(--muted);margin:6px 2px -4px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.cm-erow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cm-erow .cm-fl{flex:1;min-width:0}
+.cm-eg.late{border-color:color-mix(in srgb,#ef4444 40%,var(--line))}.cm-eg.late h3{color:#b91c1c}
+.cm-ent{border-top:1px solid var(--line);padding-top:8px}.cm-ent:first-of-type{border-top:0;padding-top:0}.cm-ent .cm-row{border-top:0;padding-top:4px}
+.cm-eh{display:flex;align-items:center;gap:8px;padding-left:12px}.cm-eh:empty{display:none}.cm-eh b{font-size:13px;color:var(--cc)}
+.cm-next b.neg{color:#dc2626}
+@media (max-width:700px){
+  .cm-view{max-width:none}.cm-view button{flex:1;font-size:13px}
+  .cm-q{min-width:0;flex:1 1 100%}.cm-sort{flex:1}.cm-sort select{flex:1;min-width:0}
+  .cm-fmore{grid-template-columns:minmax(0,1fr)}
+  .cm-sort{min-width:0}.cm-sort select{width:auto;min-width:0}#cmFT{flex:none}
+  .cm-erow .cm-sort{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
